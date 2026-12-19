@@ -21,8 +21,8 @@ def test_dataset(target):
         pd.read_csv(PROCESSED_DATA_DIR / f"{prefix}_{part}.csv")
         for part in ("train", "test")
     ]
-    assert len(raw) == 8256 and raw[GROUP_COL].nunique() == 103
-    assert len(train) == 6592 and len(test) == 1664
+    assert len(raw) == 4886 and raw[GROUP_COL].nunique() == 103
+    assert len(train) == 3885 and len(test) == 1001
     assert len(train) + len(test) == len(raw)
     columns = [GROUP_COL, *FEATURES[target], target]
     for split in (train, test):
@@ -67,12 +67,13 @@ def test_flutter_record():
 
 def test_export_contract_and_model_provenance():
     source = FILES[TARGET_CONFIDENCE]
-    expected = list(pd.read_csv(source, nrows=0).columns[2:-1])
+    expected = list(load_raw_dataset(TARGET_CONFIDENCE).columns[2:-1])
     assert FEATURES[TARGET_CONFIDENCE] == expected
     dart = PROJECT_ROOT.parent / "flutter_app/lib/core/constants/app_constants.dart"
     declaration = dart.read_text(encoding="utf8").split("confidenceFeatures = ")[1].split(";")[0]
     assert ast.literal_eval(declaration) == expected
     metadata = json.loads((CONFIDENCE_MODELS_DIR / "metadata.json").read_text())
+    assert metadata["dataset"] == source.name
     assert metadata["sha256"] == hashlib.sha256(source.read_bytes()).hexdigest()
     assert metadata["raw_input_features"] == expected
     assert list(BehavioralPredictor().confidence_model.feature_names_in_) == expected

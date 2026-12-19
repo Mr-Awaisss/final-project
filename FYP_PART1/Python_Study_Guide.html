@@ -1,0 +1,1053 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Explain your Python project</title>
+<style>body{max-width:1180px;margin:auto;padding:0 4%;font:17px/1.55 system-ui;color:#17334a;background:#f7f9fc}h1,h2{line-height:1.2;letter-spacing:-.03em}h1{font-size:clamp(32px,5vw,56px)}header{background:#11334b;color:white;padding:4%;border-radius:0 0 20px 20px}header b{color:#7fdfc9}p,li,details{max-width:80ch}a,summary{color:#006657;font-weight:600;cursor:pointer}nav{position:sticky;top:0;background:#e1f2ed;padding:12px;z-index:1}input,select,button{font:inherit;padding:6px;max-width:100%;border:1px solid #94bdb2;border-radius:5px;background:white;color:#164455}article,h2,.row{scroll-margin-top:145px}article{margin:40px 0}h2{overflow-wrap:anywhere}.row{display:grid;grid-template-columns:45px 49% auto;gap:12px;padding:10px 6px;background:white;border-bottom:1px solid #dfebef;font-size:16px}.row:hover,.row:target{background:#fff3ce}code{color:#14516e;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 Consolas,monospace}span{overflow-wrap:anywhere}.row a{text-align:right;text-decoration:none}details{background:white;padding:12px;margin:8px 0}.hide .row span{visibility:hidden}.hide .row:focus-within span,.hide .row:hover span,.hide .row:target span{visibility:visible}[hidden]{display:none!important}td,th{padding:7px;border-bottom:1px solid #bbd1de;text-align:left}@media(max-width:760px){.row{grid-template-columns:32px 1fr}.row span{grid-column:2}nav{position:static}table{font-size:14px}}@media print{nav{display:none}.row{break-inside:avoid}}</style>
+<header id="top"><b>FYP PART 1 &nbsp; / &nbsp; PYTHON STUDY GUIDE</b><h1>From keystrokes to confidence</h1>23 files · 1,021 lines · Beginner edition</header>
+<nav><select aria-label="Jump to file" onchange="jump(this.value)"><option value="top">Study guide</option><option value="f1">main.py</option><option value="f0">config.py</option><option value="f7">src/data/load_data.py</option><option value="f21">src/preprocessing/raw_to_features.py</option><option value="f8">src/data/validate_data.py</option><option value="f6">src/data/eda.py</option><option value="f19">src/preprocessing/clean_data.py</option><option value="f20">src/preprocessing/feature_engineering.py</option><option value="f15">src/models/random_forest.py</option><option value="f16">src/models/svm.py</option><option value="f17">src/models/training.py</option><option value="f10">src/evaluation/metrics.py</option><option value="f11">src/evaluation/visualization.py</option><option value="f13">src/inference/predict.py</option><option value="f5">tests/test_pipeline.py</option><option value="f3">notebooks/generate_notebooks.py</option><option value="f2">diagrams/generate_diagrams.py</option><option value="f4">src/__init__.py</option><option value="f9">src/data/__init__.py</option><option value="f12">src/evaluation/__init__.py</option><option value="f14">src/inference/__init__.py</option><option value="f18">src/models/__init__.py</option><option value="f22">src/preprocessing/__init__.py</option></select> <input id="q" placeholder="Find code or explanation" type=search> <button onclick="document.body.classList.toggle('hide');this.textContent=document.body.classList.contains('hide')?'Show notes':'Hide notes'">Hide notes</button> <small id="count"></small></nav>
+<section id="intro"><h2>Start with one answer</h2>
+<p>Imagine someone answers a question and rates their confidence 6 out of 7. The program learns from many such examples. At prediction time it gets only typing measurements and estimates which rating group the person might choose. It cannot establish what they actually feel.</p>
+<p><b>Read in execution order.</b> Open <a href="#f1L157">main.py line 157</a>. Python has already loaded imports and defined functions. Line 158 calls <a href="#f1L137">main()</a>. Read lines 139–143 aloud, then follow the calls below. Use the file menu to return. Blank lines separate ideas. Hide notes and click a line number to reveal its explanation.</p>
+<ol><li><a href="#f7L9">Load the CSV</a> and <a href="#f21L109">keep FinalTest answers</a>. One row represents one answer. A person can have many rows.</li>
+<li><a href="#f21L128">Extract 11 measurements</a> from each usable answer. <a href="#f7L20">Group ratings</a> into Low (1–2 → 0), Medium (3–5 → 1) or High (6–7 → 2). Our 6 becomes 2.</li>
+<li><a href="#f6L7">Summarize</a> the whole table, then <a href="#f19L8">split by person</a>. The summary goes to a report. The model learns its preprocessing from training rows only.</li>
+<li><a href="#f1L49">Try two algorithms</a>. A forest combines many trees asking questions like “Is the pause count below two?” An SVM learns boundaries between groups using similarities. This example question illustrates a tree, not a verified rule.</li>
+<li><a href="#f17L25">Tune settings</a> on training people. Fit on three folds and validate on the fourth, rotating four times. Four combinations × four folds = 16 fits per algorithm before the best setting is refitted. <a href="#f1L95">Pick the winner</a> using validation Macro F1.</li>
+<li><a href="#f1L111">Save the pipeline</a>. Separately, <a href="#f13L21">predict()</a> takes one new record. This is Python inference code. The diagram’s proposed FastAPI service is a separate design.</li></ol>
+<h2>Work through all 11 numbers</h2>
+<p>Suppose the keys are <code>["a", "backspace", "b", "return"]</code> at <code>[1.0, 1.5, 3.0, 3.2]</code> seconds. Assume the first delay is 1 second and the trial lasts 3.2 seconds. <a href="#f21L53">Drop the final Return</a>. The remaining times are 1000, 1500 and 3000 ms. Their gaps are 500 and 1500 ms.</p>
+<table><tr><th>Input</th><th>How to say it</th></tr><tr><td><a href="#f21L88">response_start_ms</a></td><td>First key after 1 × 1,000 = 1,000 ms</td></tr><tr><td><a href="#f21L89">trial_completion_ms</a></td><td>Whole trial took 3,200 ms</td></tr><tr><td><a href="#f21L90">typing_duration_ms</a></td><td>3,000 − 1,000 = 2,000 ms spent between first and last retained keys</td></tr><tr><td><a href="#f21L91">keypress_count</a></td><td>3 events including the correction</td></tr><tr><td><a href="#f21L92">keypresses_per_minute</a></td><td>2 gaps ÷ (2,000 / 60,000) = 60 per minute</td></tr><tr><td><a href="#f21L93">mean_interkey_ms</a></td><td>(500 + 1,500) / 2 = 1,000 ms</td></tr><tr><td><a href="#f21L94">std_interkey_ms</a></td><td>Each gap is 500 ms from the mean, so standard deviation is 500 ms</td></tr><tr><td><a href="#f21L95">backspace_count</a></td><td>1 backspace</td></tr><tr><td><a href="#f21L96">backspace_rate</a></td><td>1 / 3 = 0.333333</td></tr><tr><td><a href="#f21L97">pause_count</a></td><td>Only the 1,500 ms gap reaches the 1,000 ms threshold</td></tr><tr><td><a href="#f21L98">mean_pause_ms</a></td><td>The one pause averages 1,500 ms</td></tr></table>
+<h2>Read Python like a sentence</h2>
+<p><code>data[target] = data[target].map(CONFIDENCE_BIN_MAP).astype(int)</code></p>
+<p>Read the right side first. Look up the column named by target. Replace every value using the mapping dictionary. Convert the results to whole numbers. Store them back in the same column. For example, [2, 5, 7] becomes [0, 1, 2].</p>
+<ul><li><b>Names and values.</b> = assigns, == compares, != means different. Quoted text is a string. int is a whole number, float a decimal, and True or False a decision.</li>
+<li><b>Containers.</b> A list keeps order. A dictionary links keys to values. A set keeps unique values. A tuple packages values together. A DataFrame is a table with named columns. Index 0 means first, −1 means last.</li>
+<li><b>Flow.</b> def defines a function. Parentheses call it with inputs. Indented lines belong to the block above. if chooses a path, for repeats, return sends a value back, and raise signals an error. Type hints describe expected values without enforcing them.</li>
+<li><b>Learning.</b> X contains measurements, y contains known answers. fit learns from examples. predict uses what was learned. A hyperparameter is a setting chosen before fitting.</li></ul>
+<h2>Explain the saved results honestly</h2>
+<p>4,886 usable answers from 103 people. Training used 3,885 answers from 82 people. Testing used 1,001 answers from 21 different people. The <a href="#f2L83">diagram script</a> has stale counts. These figures come from the saved metadata and tested split.</p>
+<table><tr><th>Model</th><th>CV Macro F1</th><th>Test Macro F1</th><th>Test accuracy</th></tr><tr><td>Random Forest</td><td>0.3516</td><td>0.3784</td><td>38.36%</td></tr><tr><td>SVM</td><td>0.2633</td><td>0.2637</td><td>34.47%</td></tr></table>
+<p>The forest won with balanced class weights and at least five samples per leaf. Read its confusion matrix across each row.</p>
+<table><tr><th>Actual ↓ / Predicted →</th><th>Low</th><th>Medium</th><th>High</th></tr><tr><th>Low</th><td>103</td><td>116</td><td>108</td></tr><tr><th>Medium</th><td>96</td><td>108</td><td>112</td></tr><tr><th>High</th><td>94</td><td>91</td><td>173</td></tr></table>
+<p>Correct predictions sit on the diagonal. (103 + 108 + 173) / 1,001 = 38.36%. Always guessing High would get 358 / 1,001 = 35.76% on this set. The improvement is modest. The proposal’s 75% target was missed.</p>
+<p>For High, precision asks how many High guesses were right, 173 / 393. Recall asks how many true High answers were found, 173 / 358. F1 combines them using a harmonic mean. Macro F1 gives each class an equal vote by averaging its F1 with the other two.</p>
+<h2>Practise for your viva</h2><details><summary>Why split people instead of random rows?</summary>A person’s typing habits can recur across answers. Keeping people separate tests whether the model works for someone new.</details><details><summary>Why is speed missing for one key?</summary>One key has no gap. Zero would claim a measured speed. The pipeline fills the missing value using a median learned during fitting.</details><details><summary>What prevents leakage during tuning?</summary>Each fold fits its own imputer and scaler on its fitting rows. Validation participants contribute no values to those fitted statistics.</details><details><summary>Why use validation scores to choose the winner?</summary>Repeatedly choosing by test performance would turn the test set into tuning data. The selection code compares only cross-validation scores.</details><details><summary>Does class 2 mean a rating of 2?</summary>Class 2 means High, originally 6 or 7. A raw rating of 2 maps to Low, class 0.</details><details><summary>What does a model probability mean?</summary>It estimates how likely the model considers a category for this input. It is separate from the person’s rating and from overall test accuracy.</details><details><summary>What do four passing tests prove?</summary>They check saved splits, prediction behavior, consistency of feature names and data fingerprint, and reproduction of the saved test Macro F1. They cannot guarantee good performance on future people.</details>
+<h2>Line-by-line reference</h2></section><article id="f1"><h2>main.py</h2><div class="row" id="f1L1"><a href="#f1L1">1</a><code>"""End-to-end execution script for FYP Part 1: EDA, Preprocessing, Training, Evaluation, and Saving."""</code><span>A docstring describes the purpose of this module, class or function.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f1L3"><a href="#f1L3">3</a><code>import hashlib</code><span>Load this module. It computes file fingerprints.</span></div>
+<div class="row" id="f1L4"><a href="#f1L4">4</a><code>import json</code><span>Load this module. It converts between text and Python data.</span></div>
+<div class="row" id="f1L5"><a href="#f1L5">5</a><code>from datetime import datetime, timezone</code><span>Bring datetime, timezone into this file from datetime.</span></div>
+<div class="row" id="f1L6"><a href="#f1L6">6</a><code>import joblib</code><span>Load this module. It saves or loads fitted Python objects.</span></div>
+<div class="row" id="f1L7"><a href="#f1L7">7</a><code>import sklearn</code><span>Load this module. The version is recorded with the model.</span></div>
+<div class="row" id="f1L8"><a href="#f1L8">8</a><code>import pandas as pd</code><span>Load this module. pandas works with tables. pd is its short name.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f1L10"><a href="#f1L10">10</a><code>from config import (</code><span>Bring the names below into this file from config.</span></div>
+<div class="row" id="f1L11"><a href="#f1L11">11</a><code>    FEATURES, FILES, GROUP_COL,</code><span>Load input lists, file locations and the grouping column.</span></div>
+<div class="row" id="f1L12"><a href="#f1L12">12</a><code>    COMPARISON_OUTPUT_DIR,</code><span>Where the two models are compared.</span></div>
+<div class="row" id="f1L13"><a href="#f1L13">13</a><code>    CONFIDENCE_MODELS_DIR,</code><span>Where the winning pipeline goes.</span></div>
+<div class="row" id="f1L14"><a href="#f1L14">14</a><code>    EVAL_OUTPUT_DIR,</code><span>Where each model’s plots and reports go.</span></div>
+<div class="row" id="f1L15"><a href="#f1L15">15</a><code>    LABELS,</code><span>Translate class numbers to words.</span></div>
+<div class="row" id="f1L16"><a href="#f1L16">16</a><code>    RANDOM_STATE,</code><span>Seed used to repeat random choices.</span></div>
+<div class="row" id="f1L17"><a href="#f1L17">17</a><code>    TARGET_CONFIDENCE,</code><span>Name of the column to predict.</span></div>
+<div class="row" id="f1L18"><a href="#f1L18">18</a><code>)</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div class="row" id="f1L19"><a href="#f1L19">19</a><code>from src.data.eda import run_eda</code><span>Bring run_eda into this file from src.data.eda.</span></div>
+<div class="row" id="f1L20"><a href="#f1L20">20</a><code>from src.data.load_data import load_raw_dataset</code><span>Bring load_raw_dataset into this file from src.data.load_data.</span></div>
+<div class="row" id="f1L21"><a href="#f1L21">21</a><code>from src.evaluation.visualization import (</code><span>Bring the names below into this file from src.evaluation.visualization.</span></div>
+<div class="row" id="f1L22"><a href="#f1L22">22</a><code>    plot_confusion_matrix,</code><span>Bring in the actual-versus-predicted chart.</span></div>
+<div class="row" id="f1L23"><a href="#f1L23">23</a><code>    plot_feature_importance,</code><span>Bring in the feature ranking chart.</span></div>
+<div class="row" id="f1L24"><a href="#f1L24">24</a><code>    plot_model_comparison,</code><span>Bring in the side-by-side score chart.</span></div>
+<div class="row" id="f1L25"><a href="#f1L25">25</a><code>)</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div class="row" id="f1L26"><a href="#f1L26">26</a><code>from src.models.random_forest import train_random_forest</code><span>Bring train_random_forest into this file from src.models.random_forest.</span></div>
+<div class="row" id="f1L27"><a href="#f1L27">27</a><code>from src.models.svm import train_svm</code><span>Bring train_svm into this file from src.models.svm.</span></div>
+<div class="row" id="f1L28"><a href="#f1L28">28</a><code>from src.preprocessing.clean_data import save_processed_splits</code><span>Bring save_processed_splits into this file from src.preprocessing.clean_data.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f1L32"><a href="#f1L32">32</a><code>def _run_task(</code><span>Define a helper. The leading underscore suggests internal use. Its body runs when line 143 calls it.</span></div>
+<div class="row" id="f1L33"><a href="#f1L33">33</a><code>    task_label: str,</code><span>Readable task name for charts.</span></div>
+<div class="row" id="f1L34"><a href="#f1L34">34</a><code>    train_df: pd.DataFrame,</code><span>Examples used to learn.</span></div>
+<div class="row" id="f1L35"><a href="#f1L35">35</a><code>    test_df: pd.DataFrame,</code><span>Separate examples for final scoring.</span></div>
+<div class="row" id="f1L36"><a href="#f1L36">36</a><code>    target_col: str,</code><span>Column holding the known answers.</span></div>
+<div class="row" id="f1L37"><a href="#f1L37">37</a><code>    model_dir,</code><span>Folder for the saved pipeline.</span></div>
+<div class="row" id="f1L38"><a href="#f1L38">38</a><code>) -&gt; tuple[pd.DataFrame, dict]:</code><span>Expect two outputs together, a table and a dictionary.</span></div>
+<div class="row" id="f1L39"><a href="#f1L39">39</a><code>    """Train RF and SVM for a single target task, evaluate, plot, and save best."""</code><span>A docstring describes the purpose of this module, class or function.</span></div>
+<div class="row" id="f1L40"><a href="#f1L40">40</a><code>    model_dir.mkdir(parents=True, exist_ok=True)</code><span>Create this folder and missing parent folders. Allow the folder to exist already.</span></div>
+<div class="row" id="f1L41"><a href="#f1L41">41</a><code>    EVAL_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)</code><span>Create this folder and missing parent folders. Allow the folder to exist already.</span></div>
+<div class="row" id="f1L42"><a href="#f1L42">42</a><code>    COMPARISON_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)</code><span>Create this folder and missing parent folders. Allow the folder to exist already.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f1L44"><a href="#f1L44">44</a><code>    trainers = [train_random_forest, train_svm]</code><span>Store two functions without calling them yet. Parentheses would call them.</span></div>
+<div class="row" id="f1L45"><a href="#f1L45">45</a><code>    results = []</code><span>Start an empty list for comparison rows.</span></div>
+<div class="row" id="f1L46"><a href="#f1L46">46</a><code>    best_result = None</code><span>No winner yet.</span></div>
+<div class="row" id="f1L47"><a href="#f1L47">47</a><code>    best_score = -1.0</code><span>Start below any possible F1 score so the first model takes the lead.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f1L49"><a href="#f1L49">49</a><code>    for trainer in trainers:</code><span>Repeat the indented block once per function, forest first.</span></div>
+<div class="row" id="f1L50"><a href="#f1L50">50</a><code>        res = trainer(train_df, test_df, target_col)</code><span>Call the current function. res holds the fitted pipeline and its scores.</span></div>
+<div class="row" id="f1L51"><a href="#f1L51">51</a><code>        m = res["test_metrics"]</code><span>Look up just the test scores in res.</span></div>
+<div class="row" id="f1L52"><a href="#f1L52">52</a><code>        slug = res["model_name"].lower().replace(" ", "_")</code><span>Turn Random Forest into random_forest for filenames.</span></div>
+<div class="row" id="f1L53"><a href="#f1L53">53</a><code>        task_slug = task_label.lower()</code><span>Turn Confidence into confidence.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f1L55"><a href="#f1L55">55</a><code>        plot_confusion_matrix(</code><span>Start drawing the prediction error table.</span></div>
+<div class="row" id="f1L56"><a href="#f1L56">56</a><code>            list(LABELS[target_col].values()), m["confusion_matrix"],</code><span>Supply Low, Medium, High and the grid of counts.</span></div>
+<div class="row" id="f1L57"><a href="#f1L57">57</a><code>            title=f"{task_label} Prediction — {res['model_name']} Confusion Matrix",</code><span>Insert the task and model names into the title.</span></div>
+<div class="row" id="f1L58"><a href="#f1L58">58</a><code>            save_path=EVAL_OUTPUT_DIR / f"{task_slug}_{slug}_cm.png",</code><span>Build a separate PNG path for this model.</span></div>
+<div class="row" id="f1L59"><a href="#f1L59">59</a><code>        )</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div class="row" id="f1L60"><a href="#f1L60">60</a><code>        plot_feature_importance(</code><span>Draw the ranking of input measurements.</span></div>
+<div class="row" id="f1L61"><a href="#f1L61">61</a><code>            res["feature_names"],</code><span>Supply the 11 input names.</span></div>
+<div class="row" id="f1L62"><a href="#f1L62">62</a><code>            res["feature_importances"],</code><span>Supply matching average score drops after shuffling.</span></div>
+<div class="row" id="f1L63"><a href="#f1L63">63</a><code>            title=f"{task_label} Prediction — {res['model_name']} Top Features",</code><span>Build the chart heading.</span></div>
+<div class="row" id="f1L64"><a href="#f1L64">64</a><code>            save_path=EVAL_OUTPUT_DIR / f"{task_slug}_{slug}_feature_importance.png",</code><span>Give this chart its own filename.</span></div>
+<div class="row" id="f1L65"><a href="#f1L65">65</a><code>        )</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f1L67"><a href="#f1L67">67</a><code>        # Save individual evaluation report</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f1L68"><a href="#f1L68">68</a><code>        report_txt = (</code><span>Adjacent formatted strings join into one report. Backslash-n starts a new line.</span></div>
+<div class="row" id="f1L69"><a href="#f1L69">69</a><code>            f"=== {task_label} Prediction: {res['model_name']} ===\n"</code><span>Print the task and model at the top.</span></div>
+<div class="row" id="f1L70"><a href="#f1L70">70</a><code>            f"Best CV Macro F1: {res['cv_best_macro_f1']}\n"</code><span>Show the tuning score averaged over folds.</span></div>
+<div class="row" id="f1L71"><a href="#f1L71">71</a><code>            f"Best Params: {res['best_params']}\n"</code><span>List settings that won the search.</span></div>
+<div class="row" id="f1L72"><a href="#f1L72">72</a><code>            f"Test Accuracy: {m['accuracy']}\n"</code><span>Fraction of test answers correct.</span></div>
+<div class="row" id="f1L73"><a href="#f1L73">73</a><code>            f"Test Precision (Macro): {m['precision_macro']}\n"</code><span>Average class precision.</span></div>
+<div class="row" id="f1L74"><a href="#f1L74">74</a><code>            f"Test Recall (Macro): {m['recall_macro']}\n"</code><span>Average class recall.</span></div>
+<div class="row" id="f1L75"><a href="#f1L75">75</a><code>            f"Test Macro F1: {m['macro_f1']}\n"</code><span>Average of the three class F1 scores.</span></div>
+<div class="row" id="f1L76"><a href="#f1L76">76</a><code>            f"Test Weighted F1: {m['weighted_f1']}\n"</code><span>Give more frequent classes more weight.</span></div>
+<div class="row" id="f1L77"><a href="#f1L77">77</a><code>            f"Test Balanced Accuracy: {m['balanced_accuracy']}\n\n"</code><span>Mean recall with equal class weights.</span></div>
+<div class="row" id="f1L78"><a href="#f1L78">78</a><code>            f"Classification Report:\n{m['classification_report']}\n"</code><span>Add the detailed per-class breakdown.</span></div>
+<div class="row" id="f1L79"><a href="#f1L79">79</a><code>        )</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div class="row" id="f1L80"><a href="#f1L80">80</a><code>        (EVAL_OUTPUT_DIR / f"{task_slug}_{slug}_report.txt").write_text(report_txt, encoding="utf-8")</code><span>Write the report to disk using a text encoding that supports Unicode.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f1L82"><a href="#f1L82">82</a><code>        results.append({</code><span>Add one dictionary to results. Each key becomes a table column.</span></div>
+<div class="row" id="f1L83"><a href="#f1L83">83</a><code>            "model": res["model_name"],</code><span>Store the model’s display name.</span></div>
+<div class="row" id="f1L84"><a href="#f1L84">84</a><code>            "cv_macro_f1": res["cv_best_macro_f1"],</code><span>Store the validation score used for selection.</span></div>
+<div class="row" id="f1L85"><a href="#f1L85">85</a><code>            "accuracy": m["accuracy"],</code><span>Store the test hit rate.</span></div>
+<div class="row" id="f1L86"><a href="#f1L86">86</a><code>            "precision_macro": m["precision_macro"],</code><span>Store average precision.</span></div>
+<div class="row" id="f1L87"><a href="#f1L87">87</a><code>            "recall_macro": m["recall_macro"],</code><span>Store average recall.</span></div>
+<div class="row" id="f1L88"><a href="#f1L88">88</a><code>            "macro_f1": m["macro_f1"],</code><span>Store equal-weight F1.</span></div>
+<div class="row" id="f1L89"><a href="#f1L89">89</a><code>            "weighted_f1": m["weighted_f1"],</code><span>Store frequency-weighted F1.</span></div>
+<div class="row" id="f1L90"><a href="#f1L90">90</a><code>            "balanced_accuracy": m["balanced_accuracy"],</code><span>Store balanced accuracy.</span></div>
+<div class="row" id="f1L91"><a href="#f1L91">91</a><code>            "best_params": str(res["best_params"]),</code><span>Convert the settings dictionary to printable text.</span></div>
+<div class="row" id="f1L92"><a href="#f1L92">92</a><code>        })</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f1L94"><a href="#f1L94">94</a><code>        # Select the winning model by cross-validated Macro F1 (not raw accuracy)</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f1L95"><a href="#f1L95">95</a><code>        score = res["cv_best_macro_f1"]</code><span>Read the rounded validation score from training.py.</span></div>
+<div class="row" id="f1L96"><a href="#f1L96">96</a><code>        if score &gt; best_score:</code><span>Only a strictly higher score wins. A tie keeps the earlier forest.</span></div>
+<div class="row" id="f1L97"><a href="#f1L97">97</a><code>            best_score = score</code><span>Remember the higher number.</span></div>
+<div class="row" id="f1L98"><a href="#f1L98">98</a><code>            best_result = res</code><span>Remember the entire result so the model can be saved.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f1L100"><a href="#f1L100">100</a><code>    # Save comparison table and bar chart across both models</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f1L101"><a href="#f1L101">101</a><code>    results_df = pd.DataFrame(results)</code><span>After both iterations, turn two dictionaries into a two-row table.</span></div>
+<div class="row" id="f1L102"><a href="#f1L102">102</a><code>    results_df.to_csv(COMPARISON_OUTPUT_DIR / f"{task_label.lower()}_comparison.csv", index=False)</code><span>Write the comparison without an extra row-number column.</span></div>
+<div class="row" id="f1L103"><a href="#f1L103">103</a><code>    plot_model_comparison(results_df, task_label)</code><span>Plot both rows together.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f1L105"><a href="#f1L105">105</a><code>    # Persist the best sklearn Pipeline (.joblib) and evaluation metadata (.json)</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f1L106"><a href="#f1L106">106</a><code>    best_path = model_dir / f"best_{task_label.lower()}_model.joblib"</code><span>Build the path ending in best_confidence_model.joblib.</span></div>
+<div class="row" id="f1L107"><a href="#f1L107">107</a><code>    if best_result["model_name"] == "SVM":</code><span>Run the next block only for an SVM win. The saved forest skips it.</span></div>
+<div class="row" id="f1L108"><a href="#f1L108">108</a><code>        best_result["estimator"].set_params(clf__probability=True).fit(</code><span>Enable probability estimates on the classifier step and fit again.</span></div>
+<div class="row" id="f1L109"><a href="#f1L109">109</a><code>            train_df[FEATURES[target_col]], train_df[target_col]</code><span>Use only training inputs and their labels for this refit.</span></div>
+<div class="row" id="f1L110"><a href="#f1L110">110</a><code>        )</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div class="row" id="f1L111"><a href="#f1L111">111</a><code>    joblib.dump(best_result["estimator"], best_path)</code><span>Save the fitted preprocessing and classifier together so prediction can reuse both.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f1L113"><a href="#f1L113">113</a><code>    metadata = {</code><span>Start a dictionary describing this training run.</span></div>
+<div class="row" id="f1L114"><a href="#f1L114">114</a><code>        "task": task_label,</code><span>Record Confidence.</span></div>
+<div class="row" id="f1L115"><a href="#f1L115">115</a><code>        "dataset": FILES[target_col].name,</code><span>Record the source filename.</span></div>
+<div class="row" id="f1L116"><a href="#f1L116">116</a><code>        "sha256": hashlib.sha256(FILES[target_col].read_bytes()).hexdigest(),</code><span>Read the source bytes and record a fingerprint to detect dataset changes.</span></div>
+<div class="row" id="f1L117"><a href="#f1L117">117</a><code>        "train_rows": len(train_df),</code><span>Count training answers.</span></div>
+<div class="row" id="f1L118"><a href="#f1L118">118</a><code>        "sklearn_version": sklearn.__version__,</code><span>Record the library version.</span></div>
+<div class="row" id="f1L119"><a href="#f1L119">119</a><code>        "train_participants": train_df[GROUP_COL].nunique(),</code><span>Count distinct training people, even if each answered many times.</span></div>
+<div class="row" id="f1L120"><a href="#f1L120">120</a><code>        "test_rows": len(test_df),</code><span>Count held-out answers.</span></div>
+<div class="row" id="f1L121"><a href="#f1L121">121</a><code>        "test_participants": test_df[GROUP_COL].nunique(),</code><span>Count distinct held-out people.</span></div>
+<div class="row" id="f1L122"><a href="#f1L122">122</a><code>        "best_model_name": best_result["model_name"],</code><span>Record which algorithm won.</span></div>
+<div class="row" id="f1L123"><a href="#f1L123">123</a><code>        "best_params": {k: str(v) for k, v in best_result["best_params"].items()},</code><span>Loop over setting pairs and convert values to strings for JSON.</span></div>
+<div class="row" id="f1L124"><a href="#f1L124">124</a><code>        "cv_best_macro_f1": best_result["cv_best_macro_f1"],</code><span>Keep the winning validation score.</span></div>
+<div class="row" id="f1L125"><a href="#f1L125">125</a><code>        "test_metrics": {k: v for k, v in best_result["test_metrics"].items() if k != "classification_report"},</code><span>Copy test results except the long text report.</span></div>
+<div class="row" id="f1L126"><a href="#f1L126">126</a><code>        "target": target_col,</code><span>Name the predicted column.</span></div>
+<div class="row" id="f1L127"><a href="#f1L127">127</a><code>        "raw_input_features": FEATURES[target_col],</code><span>List inputs expected at prediction time.</span></div>
+<div class="row" id="f1L128"><a href="#f1L128">128</a><code>        "all_model_features": FEATURES[target_col],</code><span>Here the model uses the same 11 columns.</span></div>
+<div class="row" id="f1L129"><a href="#f1L129">129</a><code>        "label_mapping": LABELS[target_col],</code><span>Record the meanings of 0, 1 and 2.</span></div>
+<div class="row" id="f1L130"><a href="#f1L130">130</a><code>        "random_state": RANDOM_STATE,</code><span>Record the seed.</span></div>
+<div class="row" id="f1L131"><a href="#f1L131">131</a><code>        "saved_at_utc": datetime.now(timezone.utc).isoformat(),</code><span>Store a standard UTC timestamp.</span></div>
+<div class="row" id="f1L132"><a href="#f1L132">132</a><code>    }</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div class="row" id="f1L133"><a href="#f1L133">133</a><code>    (model_dir / "metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")</code><span>Convert the dictionary to indented JSON and write it beside the model.</span></div>
+<div class="row" id="f1L134"><a href="#f1L134">134</a><code>    return results_df, metadata</code><span>Give both objects back to the caller.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f1L137"><a href="#f1L137">137</a><code>def main() -&gt; None:</code><span>Define the coordinator. None means it has no useful return value.</span></div>
+<div class="row" id="f1L138"><a href="#f1L138">138</a><code>    """Run the full pipeline (load, EDA, split, train, evaluate, save) for confidence."""</code><span>A docstring describes the purpose of this module, class or function.</span></div>
+<div class="row" id="f1L139"><a href="#f1L139">139</a><code>    name, target, directory = "Confidence", TARGET_CONFIDENCE, CONFIDENCE_MODELS_DIR</code><span>Assign three values in order. target becomes the string confidence_rating.</span></div>
+<div class="row" id="f1L140"><a href="#f1L140">140</a><code>    data = load_raw_dataset(target)</code><span>Call load_data.py. Wait for a table of usable answers.</span></div>
+<div class="row" id="f1L141"><a href="#f1L141">141</a><code>    run_eda(data, target)</code><span>Write descriptive statistics for all classes. The returned summary is ignored.</span></div>
+<div class="row" id="f1L142"><a href="#f1L142">142</a><code>    train, test = save_processed_splits(data, target)</code><span>Unpack two tables in order, training first and testing second.</span></div>
+<div class="row" id="f1L143"><a href="#f1L143">143</a><code>    results, _ = _run_task(name, train, test, target, directory)</code><span>Run both algorithms. Keep the table and use _ for the unused metadata.</span></div>
+<div class="row" id="f1L144"><a href="#f1L144">144</a><code>    # Print a clean, fixed-column comparison table to the console</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f1L145"><a href="#f1L145">145</a><code>    print(f"\n=== {name.upper()} PREDICTION COMPARISON ===")</code><span>Print a heading with the task name in capital letters.</span></div>
+<div class="row" id="f1L146"><a href="#f1L146">146</a><code>    display_cols = [</code><span>Choose the console columns in this order.</span></div>
+<div class="row" id="f1L147"><a href="#f1L147">147</a><code>        "model",</code><span>Show algorithm name.</span></div>
+<div class="row" id="f1L148"><a href="#f1L148">148</a><code>        "accuracy",</code><span>Show hit rate.</span></div>
+<div class="row" id="f1L149"><a href="#f1L149">149</a><code>        "precision_macro",</code><span>Show average precision.</span></div>
+<div class="row" id="f1L150"><a href="#f1L150">150</a><code>        "recall_macro",</code><span>Show average recall.</span></div>
+<div class="row" id="f1L151"><a href="#f1L151">151</a><code>        "macro_f1",</code><span>Show macro F1.</span></div>
+<div class="row" id="f1L152"><a href="#f1L152">152</a><code>        "balanced_accuracy",</code><span>Show balanced accuracy.</span></div>
+<div class="row" id="f1L153"><a href="#f1L153">153</a><code>    ]</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div class="row" id="f1L154"><a href="#f1L154">154</a><code>    print(results[display_cols].to_string(index=False, float_format=lambda v: f"{v:.4f}"))</code><span>Select these columns and print without row numbers. The tiny lambda function formats each decimal to four places.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f1L157"><a href="#f1L157">157</a><code>if __name__ == "__main__":</code><span>True only when this file is run directly. Importing its functions skips the indented block.</span></div>
+<div class="row" id="f1L158"><a href="#f1L158">158</a><code>    main()</code><span>Start here after Python has read the imports and function definitions.</span></div></article>
+<article id="f0"><h2>config.py</h2><div class="row" id="f0L1"><a href="#f0L1">1</a><code>"""Central configuration for FYP Part 1: Keystroke-Based Behavioral Analysis."""</code><span>A docstring describes the purpose of this module, class or function.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f0L3"><a href="#f0L3">3</a><code>from pathlib import Path</code><span>Bring Path into this file from pathlib.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f0L5"><a href="#f0L5">5</a><code># Directory layout relative to FYP_PART1/</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f0L6"><a href="#f0L6">6</a><code>PROJECT_ROOT = Path(__file__).resolve().parent</code><span>__file__ points to config.py. Resolve its full path and take its containing folder.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f0L8"><a href="#f0L8">8</a><code>DATA_DIR = PROJECT_ROOT / "data"</code><span>Store a folder path. With Path objects, / joins path components. No folder is created yet.</span></div>
+<div class="row" id="f0L9"><a href="#f0L9">9</a><code>PROCESSED_DATA_DIR = DATA_DIR / "processed"</code><span>Store a folder path. With Path objects, / joins path components. No folder is created yet.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f0L11"><a href="#f0L11">11</a><code>MODELS_DIR = PROJECT_ROOT / "models"</code><span>Store a folder path. With Path objects, / joins path components. No folder is created yet.</span></div>
+<div class="row" id="f0L12"><a href="#f0L12">12</a><code>CONFIDENCE_MODELS_DIR = MODELS_DIR / "confidence"</code><span>Store a folder path. With Path objects, / joins path components. No folder is created yet.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f0L14"><a href="#f0L14">14</a><code>OUTPUTS_DIR = PROJECT_ROOT / "outputs"</code><span>Store a folder path. With Path objects, / joins path components. No folder is created yet.</span></div>
+<div class="row" id="f0L15"><a href="#f0L15">15</a><code>EDA_OUTPUT_DIR = OUTPUTS_DIR / "eda"</code><span>Store a folder path. With Path objects, / joins path components. No folder is created yet.</span></div>
+<div class="row" id="f0L16"><a href="#f0L16">16</a><code>EVAL_OUTPUT_DIR = OUTPUTS_DIR / "evaluation"</code><span>Store a folder path. With Path objects, / joins path components. No folder is created yet.</span></div>
+<div class="row" id="f0L17"><a href="#f0L17">17</a><code>COMPARISON_OUTPUT_DIR = OUTPUTS_DIR / "comparison"</code><span>Store a folder path. With Path objects, / joins path components. No folder is created yet.</span></div>
+<div class="row" id="f0L18"><a href="#f0L18">18</a><code>REPORTS_OUTPUT_DIR = OUTPUTS_DIR / "reports"</code><span>Store a folder path. With Path objects, / joins path components. No folder is created yet.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f0L20"><a href="#f0L20">20</a><code>DIAGRAMS_DIR = PROJECT_ROOT / "diagrams"</code><span>Store a folder path. With Path objects, / joins path components. No folder is created yet.</span></div>
+<div class="row" id="f0L21"><a href="#f0L21">21</a><code>NOTEBOOKS_DIR = PROJECT_ROOT / "notebooks"</code><span>Store a folder path. With Path objects, / joins path components. No folder is created yet.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f0L23"><a href="#f0L23">23</a><code># Reproducibility, 80/20 participant holdout split, and 4-fold grouped CV</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f0L24"><a href="#f0L24">24</a><code>RANDOM_STATE = 42</code><span>42 is a repeatable starting seed, with no special predictive meaning.</span></div>
+<div class="row" id="f0L25"><a href="#f0L25">25</a><code>TEST_SIZE = 0.20</code><span>Reserve roughly one fifth of the people for testing.</span></div>
+<div class="row" id="f0L26"><a href="#f0L26">26</a><code>CV_FOLDS = 4</code><span>Rotate through four validation groups inside training.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f0L28"><a href="#f0L28">28</a><code># Grouping and target column names</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f0L29"><a href="#f0L29">29</a><code>GROUP_COL = "participant_id"</code><span>Use this column to keep a person’s answers together.</span></div>
+<div class="row" id="f0L30"><a href="#f0L30">30</a><code>TARGET_CONFIDENCE = "confidence_rating"</code><span>This column holds the answer the model learns to estimate.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f0L32"><a href="#f0L32">32</a><code># The raw keystroke dataset lives in the parent workspace directory</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f0L33"><a href="#f0L33">33</a><code>FILES = {</code><span>Start a lookup from target name to dataset location.</span></div>
+<div class="row" id="f0L34"><a href="#f0L34">34</a><code>    TARGET_CONFIDENCE: PROJECT_ROOT.parent / "raw_data.csv",</code><span>Move one directory above FYP_PART1 to find raw_data.csv.</span></div>
+<div class="row" id="f0L35"><a href="#f0L35">35</a><code>}</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f0L37"><a href="#f0L37">37</a><code># Exact input feature order expected during both training and Flutter inference</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f0L38"><a href="#f0L38">38</a><code>FEATURES = {</code><span>Start the ordered input list for each task.</span></div>
+<div class="row" id="f0L39"><a href="#f0L39">39</a><code>    TARGET_CONFIDENCE: ["response_start_ms","trial_completion_ms","typing_duration_ms","keypress_count","keypresses_per_minute","mean_interkey_ms","std_interkey_ms","backspace_count","backspace_rate","pause_count","mean_pause_ms"],</code><span>Select these 11 numbers in this order. Neither IDs nor the true rating is an input.</span></div>
+<div class="row" id="f0L40"><a href="#f0L40">40</a><code>}</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f0L42"><a href="#f0L42">42</a><code># Map raw 1-7 confidence ratings into 3 classes: Low (1-2), Medium (3-5), High (6-7)</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f0L43"><a href="#f0L43">43</a><code>CONFIDENCE_BIN_MAP = {1: 0, 2: 0, 3: 1, 4: 1, 5: 1, 6: 2, 7: 2}</code><span>Look up each original rating. For example 5 becomes class 1 and 6 becomes class 2.</span></div>
+<div class="row" id="f0L44"><a href="#f0L44">44</a><code>LABELS = {</code><span>Start the dictionary that decodes class IDs.</span></div>
+<div class="row" id="f0L45"><a href="#f0L45">45</a><code>    TARGET_CONFIDENCE: {0: "Low", 1: "Medium", 2: "High"},</code><span>For confidence, translate each internal ID into a readable name.</span></div>
+<div class="row" id="f0L46"><a href="#f0L46">46</a><code>}</code><span>Close the open expression above. A trailing comma separates entries.</span></div></article>
+<article id="f7"><h2>src/data/load_data.py</h2><div class="row" id="f7L1"><a href="#f7L1">1</a><code>import pandas as pd</code><span>Load this module. pandas works with tables. pd is its short name.</span></div>
+<div class="row" id="f7L2"><a href="#f7L2">2</a><code>from config import CONFIDENCE_BIN_MAP, FILES, TARGET_CONFIDENCE</code><span>Bring CONFIDENCE_BIN_MAP, FILES, TARGET_CONFIDENCE into this file from config.</span></div>
+<div class="row" id="f7L3"><a href="#f7L3">3</a><code>from src.data.validate_data import validate_dataset</code><span>Bring validate_dataset into this file from src.data.validate_data.</span></div>
+<div class="row" id="f7L4"><a href="#f7L4">4</a><code>from src.preprocessing.raw_to_features import extract_confidence_features</code><span>Bring extract_confidence_features into this file from src.preprocessing.raw_to_features.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f7L7"><a href="#f7L7">7</a><code>def load_raw_dataset(target):</code><span>Define a loader whose argument selects the task.</span></div>
+<div class="row" id="f7L8"><a href="#f7L8">8</a><code>    """Load raw_data.csv, extract keystroke features, bin 1-7 confidence ratings to 3 classes, and validate."""</code><span>A docstring describes the purpose of this module, class or function.</span></div>
+<div class="row" id="f7L9"><a href="#f7L9">9</a><code>    raw = pd.read_csv(FILES[target])</code><span>Read the configured CSV into a pandas table.</span></div>
+<div class="row" id="f7L10"><a href="#f7L10">10</a><code>    if target == TARGET_CONFIDENCE and "Phase" in raw.columns:</code><span>Check both the task and whether the table contains a Phase column.</span></div>
+<div class="row" id="f7L11"><a href="#f7L11">11</a><code>        data = extract_confidence_features(raw)</code><span>Convert event lists into one row of measurements per usable trial.</span></div>
+<div class="row" id="f7L12"><a href="#f7L12">12</a><code>    else:</code><span>Otherwise take the alternate path.</span></div>
+<div class="row" id="f7L13"><a href="#f7L13">13</a><code>        data = raw</code><span>Treat the file as already containing features. Ratings must still be on the original scale.</span></div>
+<div class="row" id="f7L14"><a href="#f7L14">14</a><code>    if data[["participant_id", "question_id"]].isna().any().any():</code><span>Select two columns. isna marks missing cells, then two any calls check columns and finally the whole table.</span></div>
+<div class="row" id="f7L15"><a href="#f7L15">15</a><code>        raise ValueError("Missing participant or question ID")</code><span>Stop if either identifier is missing.</span></div>
+<div class="row" id="f7L16"><a href="#f7L16">16</a><code>    if target == TARGET_CONFIDENCE:</code><span>Apply the following conversion to confidence data.</span></div>
+<div class="row" id="f7L17"><a href="#f7L17">17</a><code>        # Ensure all raw ratings are valid (1-7) before mapping to {0: Low, 1: Medium, 2: High}</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f7L18"><a href="#f7L18">18</a><code>        if not data[target].isin(CONFIDENCE_BIN_MAP).all():</code><span>Check every rating against the dictionary keys 1 through 7. One failure triggers the next line.</span></div>
+<div class="row" id="f7L19"><a href="#f7L19">19</a><code>            raise ValueError("Invalid confidence rating")</code><span>Reject an invalid rating.</span></div>
+<div class="row" id="f7L20"><a href="#f7L20">20</a><code>        data[target] = data[target].map(CONFIDENCE_BIN_MAP).astype(int)</code><span>Replace the original column with integer class IDs. This changes the meaning of confidence_rating.</span></div>
+<div class="row" id="f7L21"><a href="#f7L21">21</a><code>    validate_dataset(data, target)</code><span>Check the labels and all measurements.</span></div>
+<div class="row" id="f7L22"><a href="#f7L22">22</a><code>    return data</code><span>Send the finished table back to main.</span></div></article>
+<article id="f21"><h2>src/preprocessing/raw_to_features.py</h2><div class="row" id="f21L1"><a href="#f21L1">1</a><code>"""Reproducible ML feature-engineering pipeline: raw_data.csv -&gt; confidence_typing_features.csv.</code><span>A docstring describes the purpose of this module, class or function.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L3"><a href="#f21L3">3</a><code>Transforms raw PsychoPy/PsyToolkit trial logs into per-trial keystroke dynamics</code><span>The input is a log of individual answers.</span></div>
+<div class="row" id="f21L4"><a href="#f21L4">4</a><code>features without cross-trial or train/test data leakage.</code><span>Each answer is processed separately.</span></div>
+<div class="row" id="f21L5"><a href="#f21L5">5</a><code>"""</code><span>End the module description.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L7"><a href="#f21L7">7</a><code>from __future__ import annotations</code><span>Postpone evaluation of type hints.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L9"><a href="#f21L9">9</a><code>import argparse</code><span>Load this module. It reads command-line options.</span></div>
+<div class="row" id="f21L10"><a href="#f21L10">10</a><code>import hashlib</code><span>Load this module. It computes file fingerprints.</span></div>
+<div class="row" id="f21L11"><a href="#f21L11">11</a><code>import json</code><span>Load this module. It converts between text and Python data.</span></div>
+<div class="row" id="f21L12"><a href="#f21L12">12</a><code>import logging</code><span>Load this module. It records progress and warnings.</span></div>
+<div class="row" id="f21L13"><a href="#f21L13">13</a><code>from pathlib import Path</code><span>Bring Path into this file from pathlib.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L15"><a href="#f21L15">15</a><code>import numpy as np</code><span>Load this module. NumPy handles numeric arrays. np is its short name.</span></div>
+<div class="row" id="f21L16"><a href="#f21L16">16</a><code>import pandas as pd</code><span>Load this module. pandas works with tables. pd is its short name.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L18"><a href="#f21L18">18</a><code>from config import CONFIDENCE_BIN_MAP, FEATURES, FILES, GROUP_COL, TARGET_CONFIDENCE</code><span>Bring CONFIDENCE_BIN_MAP, FEATURES, FILES, GROUP_COL, TARGET_CONFIDENCE into this file from config.</span></div>
+<div class="row" id="f21L19"><a href="#f21L19">19</a><code>from src.data.validate_data import validate_dataset</code><span>Bring validate_dataset into this file from src.data.validate_data.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L21"><a href="#f21L21">21</a><code>logger = logging.getLogger(__name__)</code><span>Create a named channel for progress and warning messages.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L23"><a href="#f21L23">23</a><code>PAUSE_THRESHOLD_MS = 1000.0</code><span>Count gaps of one second or longer as pauses.</span></div>
+<div class="row" id="f21L24"><a href="#f21L24">24</a><code>REQUIRED_RAW_COLUMNS = {</code><span>Start a set of mandatory CSV headings.</span></div>
+<div class="row" id="f21L25"><a href="#f21L25">25</a><code>    "UserID",</code><span>Original person identifier.</span></div>
+<div class="row" id="f21L26"><a href="#f21L26">26</a><code>    "QuestionID",</code><span>Question identifier.</span></div>
+<div class="row" id="f21L27"><a href="#f21L27">27</a><code>    "Phase",</code><span>Experiment stage.</span></div>
+<div class="row" id="f21L28"><a href="#f21L28">28</a><code>    "FirstKeyLatency",</code><span>Delay before the first key.</span></div>
+<div class="row" id="f21L29"><a href="#f21L29">29</a><code>    "TrialCompletionTime",</code><span>Overall time to finish the trial.</span></div>
+<div class="row" id="f21L30"><a href="#f21L30">30</a><code>    "Response.key",</code><span>Text containing an ordered list of keys.</span></div>
+<div class="row" id="f21L31"><a href="#f21L31">31</a><code>    "Key.rt",</code><span>Text containing matching timestamps.</span></div>
+<div class="row" id="f21L32"><a href="#f21L32">32</a><code>    "Confidence",</code><span>Self-reported rating.</span></div>
+<div class="row" id="f21L33"><a href="#f21L33">33</a><code>}</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div class="row" id="f21L34"><a href="#f21L34">34</a><code>OUTPUT_COLUMNS = [</code><span>Specify the output column order.</span></div>
+<div class="row" id="f21L35"><a href="#f21L35">35</a><code>    GROUP_COL,</code><span>Put the coded participant first.</span></div>
+<div class="row" id="f21L36"><a href="#f21L36">36</a><code>    "question_id",</code><span>Keep the question identifier second.</span></div>
+<div class="row" id="f21L37"><a href="#f21L37">37</a><code>    *FEATURES[TARGET_CONFIDENCE],</code><span>Insert all 11 feature names individually.</span></div>
+<div class="row" id="f21L38"><a href="#f21L38">38</a><code>    TARGET_CONFIDENCE,</code><span>Put the original rating last.</span></div>
+<div class="row" id="f21L39"><a href="#f21L39">39</a><code>]</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L42"><a href="#f21L42">42</a><code>def _extract_trial_features(</code><span>Define the helper for one answer. Line 128 calls it repeatedly.</span></div>
+<div class="row" id="f21L43"><a href="#f21L43">43</a><code>    keys: list[str],</code><span>Expect a list of key names.</span></div>
+<div class="row" id="f21L44"><a href="#f21L44">44</a><code>    rts_sec: list[float],</code><span>Expect one timestamp in seconds per key.</span></div>
+<div class="row" id="f21L45"><a href="#f21L45">45</a><code>    first_key_latency_sec: float,</code><span>Receive the first-key delay separately.</span></div>
+<div class="row" id="f21L46"><a href="#f21L46">46</a><code>    trial_completion_sec: float,</code><span>Receive the full trial time separately.</span></div>
+<div class="row" id="f21L47"><a href="#f21L47">47</a><code>) -&gt; dict[str, float | int] | None:</code><span>Return a dictionary of numbers or None for a rejected answer.</span></div>
+<div class="row" id="f21L48"><a href="#f21L48">48</a><code>    """Compute per-trial keystroke dynamics features; return None if timestamps are corrupted."""</code><span>A docstring describes the purpose of this module, class or function.</span></div>
+<div class="row" id="f21L49"><a href="#f21L49">49</a><code>    if not keys or len(keys) != len(rts_sec):</code><span>An empty list is false. Also check whether keys and times have different lengths.</span></div>
+<div class="row" id="f21L50"><a href="#f21L50">50</a><code>        return None</code><span>Exit this function immediately with no usable result.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L52"><a href="#f21L52">52</a><code>    # Exclude the trailing submission 'return' key so typing metrics reflect composition only.</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f21L53"><a href="#f21L53">53</a><code>    if keys[-1] == "return":</code><span>Inspect the last key using index −1.</span></div>
+<div class="row" id="f21L54"><a href="#f21L54">54</a><code>        keys = keys[:-1]</code><span>Slice up to but excluding that final Return.</span></div>
+<div class="row" id="f21L55"><a href="#f21L55">55</a><code>        rts_sec = rts_sec[:-1]</code><span>Remove its timestamp too so the lists stay aligned.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L57"><a href="#f21L57">57</a><code>    if not keys:</code><span>Check whether removing Return left nothing.</span></div>
+<div class="row" id="f21L58"><a href="#f21L58">58</a><code>        return None</code><span>Skip a submission with no typing.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L60"><a href="#f21L60">60</a><code>    rts_ms = np.asarray(rts_sec, dtype=float) * 1000.0</code><span>Make a numeric array and multiply every time by 1,000 to get milliseconds.</span></div>
+<div class="row" id="f21L61"><a href="#f21L61">61</a><code>    interkey_ms = np.diff(rts_ms)</code><span>Subtract each timestamp from the next. Three timestamps produce two gaps.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L63"><a href="#f21L63">63</a><code>    # Reject corrupted trials with non-monotonic hardware/logging timestamps.</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f21L64"><a href="#f21L64">64</a><code>    if interkey_ms.size &gt; 0 and np.any(interkey_ms &lt; 0):</code><span>If any gap is negative, the clock went backwards. Equal times are allowed here.</span></div>
+<div class="row" id="f21L65"><a href="#f21L65">65</a><code>        return None</code><span>Reject this trial.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L67"><a href="#f21L67">67</a><code>    keypress_count = len(keys)</code><span>Count retained key events, including backspaces.</span></div>
+<div class="row" id="f21L68"><a href="#f21L68">68</a><code>    typing_duration_ms = float(rts_ms[-1] - rts_ms[0]) if keypress_count &gt; 1 else 0.0</code><span>Subtract first time from last for multiple keys. One key has zero elapsed typing time.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L70"><a href="#f21L70">70</a><code>    # Leave timing/speed undefined (NaN) for single-key trials so fold-local</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f21L71"><a href="#f21L71">71</a><code>    # SimpleImputer(strategy="median") handles them without train/test leakage.</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f21L72"><a href="#f21L72">72</a><code>    if keypress_count &gt; 1 and typing_duration_ms &gt; 0:</code><span>Require at least two keys and a positive duration before dividing.</span></div>
+<div class="row" id="f21L73"><a href="#f21L73">73</a><code>        keypresses_per_minute = (keypress_count - 1) / (typing_duration_ms / 60000.0)</code><span>Divide the number of gaps by elapsed minutes. There are 60,000 milliseconds in a minute.</span></div>
+<div class="row" id="f21L74"><a href="#f21L74">74</a><code>    else:</code><span>Handle an undefined speed.</span></div>
+<div class="row" id="f21L75"><a href="#f21L75">75</a><code>        keypresses_per_minute = np.nan</code><span>Use a missing-number marker. Multiple keys at identical times will fail later validation.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L77"><a href="#f21L77">77</a><code>    mean_interkey_ms = float(np.mean(interkey_ms)) if interkey_ms.size &gt; 0 else np.nan</code><span>Average the gaps if any exist, otherwise mark the mean missing.</span></div>
+<div class="row" id="f21L78"><a href="#f21L78">78</a><code>    std_interkey_ms = float(np.std(interkey_ms, ddof=0)) if interkey_ms.size &gt; 0 else np.nan</code><span>Measure how uneven the gaps are. ddof=0 uses the number of gaps as the variance divisor.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L80"><a href="#f21L80">80</a><code>    backspace_count = sum(1 for k in keys if k == "backspace")</code><span>Visit every key and add one only for a backspace.</span></div>
+<div class="row" id="f21L81"><a href="#f21L81">81</a><code>    backspace_rate = backspace_count / keypress_count</code><span>Divide corrections by all retained keys. One in four gives 0.25.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L83"><a href="#f21L83">83</a><code>    pauses = interkey_ms[interkey_ms &gt;= PAUSE_THRESHOLD_MS]</code><span>Keep only gaps at least 1,000 ms using a true/false selection array.</span></div>
+<div class="row" id="f21L84"><a href="#f21L84">84</a><code>    pause_count = int(pauses.size)</code><span>Count these long gaps.</span></div>
+<div class="row" id="f21L85"><a href="#f21L85">85</a><code>    mean_pause_ms = float(np.mean(pauses)) if pause_count &gt; 0 else 0.0</code><span>Average only pauses, using zero when there are none.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L87"><a href="#f21L87">87</a><code>    return {</code><span>Return all 11 measurements by name.</span></div>
+<div class="row" id="f21L88"><a href="#f21L88">88</a><code>        "response_start_ms": round(float(first_key_latency_sec) * 1000.0, 3),</code><span>Convert first-key delay to ms and round to three decimal places.</span></div>
+<div class="row" id="f21L89"><a href="#f21L89">89</a><code>        "trial_completion_ms": round(float(trial_completion_sec) * 1000.0, 3),</code><span>Convert total trial time to ms, including time outside active typing.</span></div>
+<div class="row" id="f21L90"><a href="#f21L90">90</a><code>        "typing_duration_ms": round(typing_duration_ms, 3),</code><span>Record first-to-last typing time.</span></div>
+<div class="row" id="f21L91"><a href="#f21L91">91</a><code>        "keypress_count": keypress_count,</code><span>Record the key count.</span></div>
+<div class="row" id="f21L92"><a href="#f21L92">92</a><code>        "keypresses_per_minute": round(keypresses_per_minute, 6) if not np.isnan(keypresses_per_minute) else np.nan,</code><span>Round speed to six places if defined.</span></div>
+<div class="row" id="f21L93"><a href="#f21L93">93</a><code>        "mean_interkey_ms": round(mean_interkey_ms, 3) if not np.isnan(mean_interkey_ms) else np.nan,</code><span>Round the average gap if defined.</span></div>
+<div class="row" id="f21L94"><a href="#f21L94">94</a><code>        "std_interkey_ms": round(std_interkey_ms, 3) if not np.isnan(std_interkey_ms) else np.nan,</code><span>Round gap variability if defined.</span></div>
+<div class="row" id="f21L95"><a href="#f21L95">95</a><code>        "backspace_count": backspace_count,</code><span>Record number of backspaces.</span></div>
+<div class="row" id="f21L96"><a href="#f21L96">96</a><code>        "backspace_rate": round(backspace_rate, 6),</code><span>Record correction fraction to six places.</span></div>
+<div class="row" id="f21L97"><a href="#f21L97">97</a><code>        "pause_count": pause_count,</code><span>Record number of long gaps.</span></div>
+<div class="row" id="f21L98"><a href="#f21L98">98</a><code>        "mean_pause_ms": round(mean_pause_ms, 3),</code><span>Record average long gap in ms.</span></div>
+<div class="row" id="f21L99"><a href="#f21L99">99</a><code>    }</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L102"><a href="#f21L102">102</a><code>def extract_confidence_features(raw_df: pd.DataFrame) -&gt; pd.DataFrame:</code><span>Define the whole-table extractor. Begin here when coming from load_data.py.</span></div>
+<div class="row" id="f21L103"><a href="#f21L103">103</a><code>    """Extract and validate per-trial keystroke features from a raw_data DataFrame."""</code><span>A docstring describes the purpose of this module, class or function.</span></div>
+<div class="row" id="f21L104"><a href="#f21L104">104</a><code>    missing_cols = REQUIRED_RAW_COLUMNS - set(raw_df.columns)</code><span>Subtract the actual headings from the required set to find absent ones.</span></div>
+<div class="row" id="f21L105"><a href="#f21L105">105</a><code>    if missing_cols:</code><span>A nonempty set means something is missing.</span></div>
+<div class="row" id="f21L106"><a href="#f21L106">106</a><code>        raise ValueError(f"Missing required columns in raw dataset: {sorted(missing_cols)}")</code><span>Stop and list missing names alphabetically.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L108"><a href="#f21L108">108</a><code>    # Only FinalTest trials carry self-reported Confidence ratings (1-7).</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f21L109"><a href="#f21L109">109</a><code>    ft_df = raw_df.loc[raw_df["Phase"] == "FinalTest"].copy()</code><span>Keep only FinalTest rows and copy them so edits stay separate.</span></div>
+<div class="row" id="f21L110"><a href="#f21L110">110</a><code>    ft_df = ft_df.dropna(subset=["Confidence", "Response.key", "Key.rt", "FirstKeyLatency", "TrialCompletionTime"])</code><span>Discard rows missing any listed essential field before counting corrupted rows.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L112"><a href="#f21L112">112</a><code>    # Deterministic participant anonymization for group-aware CV / holdout splitting.</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f21L113"><a href="#f21L113">113</a><code>    unique_users = sorted(ft_df["UserID"].astype(str).unique())</code><span>Convert IDs to text, remove duplicates and sort for stable numbering within this dataset.</span></div>
+<div class="row" id="f21L114"><a href="#f21L114">114</a><code>    user_map = {uid: f"P{idx + 1:03d}" for idx, uid in enumerate(unique_users)}</code><span>enumerate starts at zero. Add one and pad to three digits, producing P001, P002 and so on.</span></div>
+<div class="row" id="f21L115"><a href="#f21L115">115</a><code>    ft_df[GROUP_COL] = ft_df["UserID"].astype(str).map(user_map)</code><span>Replace each original ID with its code. A missing ID can become text here, so this alone cannot guarantee valid IDs.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L117"><a href="#f21L117">117</a><code>    records: list[dict] = []</code><span>Start a list to collect successful answers.</span></div>
+<div class="row" id="f21L118"><a href="#f21L118">118</a><code>    dropped_corrupted = 0</code><span>Start a counter for later rejections.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L120"><a href="#f21L120">120</a><code>    for _, row in ft_df.iterrows():</code><span>Visit one row at a time. Ignore the index using _.</span></div>
+<div class="row" id="f21L121"><a href="#f21L121">121</a><code>        try:</code><span>Try decoding the two stored lists.</span></div>
+<div class="row" id="f21L122"><a href="#f21L122">122</a><code>            keys = json.loads(row["Response.key"])</code><span>Parse the key-list text as JSON.</span></div>
+<div class="row" id="f21L123"><a href="#f21L123">123</a><code>            rts = json.loads(row["Key.rt"])</code><span>Parse the timestamp-list text as JSON.</span></div>
+<div class="row" id="f21L124"><a href="#f21L124">124</a><code>        except (TypeError, json.JSONDecodeError):</code><span>Catch unsuitable input types or broken JSON syntax.</span></div>
+<div class="row" id="f21L125"><a href="#f21L125">125</a><code>            dropped_corrupted += 1</code><span>Add one to the rejection count.</span></div>
+<div class="row" id="f21L126"><a href="#f21L126">126</a><code>            continue</code><span>Jump to the next row.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L128"><a href="#f21L128">128</a><code>        feats = _extract_trial_features(</code><span>Call the one-answer helper defined at line 42.</span></div>
+<div class="row" id="f21L129"><a href="#f21L129">129</a><code>            keys=keys,</code><span>Pass the decoded keys.</span></div>
+<div class="row" id="f21L130"><a href="#f21L130">130</a><code>            rts_sec=rts,</code><span>Pass their matching times.</span></div>
+<div class="row" id="f21L131"><a href="#f21L131">131</a><code>            first_key_latency_sec=row["FirstKeyLatency"],</code><span>Pass the delay from this row.</span></div>
+<div class="row" id="f21L132"><a href="#f21L132">132</a><code>            trial_completion_sec=row["TrialCompletionTime"],</code><span>Pass the overall time from this row.</span></div>
+<div class="row" id="f21L133"><a href="#f21L133">133</a><code>        )</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div class="row" id="f21L134"><a href="#f21L134">134</a><code>        if feats is None:</code><span>Check whether the helper rejected the trial.</span></div>
+<div class="row" id="f21L135"><a href="#f21L135">135</a><code>            dropped_corrupted += 1</code><span>Count that rejection.</span></div>
+<div class="row" id="f21L136"><a href="#f21L136">136</a><code>            logger.warning(</code><span>Start a warning for debugging.</span></div>
+<div class="row" id="f21L137"><a href="#f21L137">137</a><code>                "Dropped corrupted trial: participant=%s question_id=%s",</code><span>Leave two placeholders for identifiers.</span></div>
+<div class="row" id="f21L138"><a href="#f21L138">138</a><code>                row[GROUP_COL],</code><span>Fill the first with the participant code.</span></div>
+<div class="row" id="f21L139"><a href="#f21L139">139</a><code>                row["QuestionID"],</code><span>Fill the second with the question number.</span></div>
+<div class="row" id="f21L140"><a href="#f21L140">140</a><code>            )</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div class="row" id="f21L141"><a href="#f21L141">141</a><code>            continue</code><span>Skip the rest of this row.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L143"><a href="#f21L143">143</a><code>        rating = int(row["Confidence"])</code><span>Convert the reported value to an integer. A fractional number would be truncated.</span></div>
+<div class="row" id="f21L144"><a href="#f21L144">144</a><code>        if rating not in CONFIDENCE_BIN_MAP:</code><span>Check membership in the original 1–7 scale.</span></div>
+<div class="row" id="f21L145"><a href="#f21L145">145</a><code>            dropped_corrupted += 1</code><span>Count an out-of-range rating.</span></div>
+<div class="row" id="f21L146"><a href="#f21L146">146</a><code>            continue</code><span>Ignore that answer.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L148"><a href="#f21L148">148</a><code>        records.append({</code><span>Append a dictionary for one accepted answer.</span></div>
+<div class="row" id="f21L149"><a href="#f21L149">149</a><code>            GROUP_COL: row[GROUP_COL],</code><span>Keep the coded ID for grouping.</span></div>
+<div class="row" id="f21L150"><a href="#f21L150">150</a><code>            "question_id": int(row["QuestionID"]),</code><span>Store the question as a whole number.</span></div>
+<div class="row" id="f21L151"><a href="#f21L151">151</a><code>            **feats,</code><span>Merge every feature name and value into this dictionary.</span></div>
+<div class="row" id="f21L152"><a href="#f21L152">152</a><code>            TARGET_CONFIDENCE: rating,</code><span>Keep the original rating for now.</span></div>
+<div class="row" id="f21L153"><a href="#f21L153">153</a><code>        })</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L155"><a href="#f21L155">155</a><code>    out_df = pd.DataFrame(records, columns=OUTPUT_COLUMNS)</code><span>Turn accepted dictionaries into rows in the configured order.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L157"><a href="#f21L157">157</a><code>    # Validate against the downstream FYP_PART1 data contract (temporarily binning target).</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f21L158"><a href="#f21L158">158</a><code>    binned = out_df.copy()</code><span>Make a separate table just for checking.</span></div>
+<div class="row" id="f21L159"><a href="#f21L159">159</a><code>    binned[TARGET_CONFIDENCE] = binned[TARGET_CONFIDENCE].map(CONFIDENCE_BIN_MAP).astype(int)</code><span>Convert ratings to three classes only in that copy.</span></div>
+<div class="row" id="f21L160"><a href="#f21L160">160</a><code>    validate_dataset(binned, TARGET_CONFIDENCE)</code><span>Check that the converted copy passes the downstream rules.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L162"><a href="#f21L162">162</a><code>    logger.info(</code><span>Prepare an informational log message.</span></div>
+<div class="row" id="f21L163"><a href="#f21L163">163</a><code>        "Raw rows=%d | FinalTest=%d | Dropped=%d | Output=%d | Participants=%d",</code><span>Each %d will be replaced with a count.</span></div>
+<div class="row" id="f21L164"><a href="#f21L164">164</a><code>        len(raw_df),</code><span>Count all source rows.</span></div>
+<div class="row" id="f21L165"><a href="#f21L165">165</a><code>        len(ft_df),</code><span>Count FinalTest rows remaining after missing-field removal.</span></div>
+<div class="row" id="f21L166"><a href="#f21L166">166</a><code>        dropped_corrupted,</code><span>Report subsequent rejections.</span></div>
+<div class="row" id="f21L167"><a href="#f21L167">167</a><code>        len(out_df),</code><span>Count usable trials.</span></div>
+<div class="row" id="f21L168"><a href="#f21L168">168</a><code>        out_df[GROUP_COL].nunique(),</code><span>Count distinct retained participants.</span></div>
+<div class="row" id="f21L169"><a href="#f21L169">169</a><code>    )</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div class="row" id="f21L170"><a href="#f21L170">170</a><code>    return out_df</code><span>Return the original-scale table. load_data.py converts it for training.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L173"><a href="#f21L173">173</a><code>def build_confidence_features(raw_csv_path: Path, output_csv_path: Path) -&gt; pd.DataFrame:</code><span>Define a separate export utility. The normal training route skips this function.</span></div>
+<div class="row" id="f21L174"><a href="#f21L174">174</a><code>    """Load raw_data.csv, extract keystroke features, and optionally write to CSV."""</code><span>A docstring describes the purpose of this module, class or function.</span></div>
+<div class="row" id="f21L175"><a href="#f21L175">175</a><code>    raw_df = pd.read_csv(raw_csv_path)</code><span>Read the supplied source path.</span></div>
+<div class="row" id="f21L176"><a href="#f21L176">176</a><code>    out_df = extract_confidence_features(raw_df)</code><span>Produce the feature table with original ratings.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L178"><a href="#f21L178">178</a><code>    output_csv_path.parent.mkdir(parents=True, exist_ok=True)</code><span>Create this folder and missing parent folders. Allow the folder to exist already.</span></div>
+<div class="row" id="f21L179"><a href="#f21L179">179</a><code>    out_df.to_csv(output_csv_path, index=False)</code><span>Write that table without row numbers.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L181"><a href="#f21L181">181</a><code>    sha256 = hashlib.sha256(output_csv_path.read_bytes()).hexdigest()</code><span>Compute a fingerprint of the exported file.</span></div>
+<div class="row" id="f21L182"><a href="#f21L182">182</a><code>    logger.info("Saved %s | SHA256=%s", output_csv_path, sha256)</code><span>Log the saved path and fingerprint.</span></div>
+<div class="row" id="f21L183"><a href="#f21L183">183</a><code>    return out_df</code><span>Also return the table to Python.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L186"><a href="#f21L186">186</a><code>def main() -&gt; None:</code><span>Define the command-line entry point for exporting features alone.</span></div>
+<div class="row" id="f21L187"><a href="#f21L187">187</a><code>    logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")</code><span>Show progress messages with their severity.</span></div>
+<div class="row" id="f21L188"><a href="#f21L188">188</a><code>    parser = argparse.ArgumentParser(description="Extract keystroke features from raw_data.csv")</code><span>Create a reader for command-line options.</span></div>
+<div class="row" id="f21L189"><a href="#f21L189">189</a><code>    parser.add_argument(</code><span>Begin defining the input option.</span></div>
+<div class="row" id="f21L190"><a href="#f21L190">190</a><code>        "--raw",</code><span>Name the input flag.</span></div>
+<div class="row" id="f21L191"><a href="#f21L191">191</a><code>        type=Path,</code><span>Convert its text into a filesystem path.</span></div>
+<div class="row" id="f21L192"><a href="#f21L192">192</a><code>        default=FILES[TARGET_CONFIDENCE],</code><span>Use the configured raw CSV if omitted.</span></div>
+<div class="row" id="f21L193"><a href="#f21L193">193</a><code>        help="Path to raw_data.csv",</code><span>Describe the option in help.</span></div>
+<div class="row" id="f21L194"><a href="#f21L194">194</a><code>    )</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div class="row" id="f21L195"><a href="#f21L195">195</a><code>    parser.add_argument(</code><span>Begin defining the destination option.</span></div>
+<div class="row" id="f21L196"><a href="#f21L196">196</a><code>        "--output",</code><span>Name the output flag.</span></div>
+<div class="row" id="f21L197"><a href="#f21L197">197</a><code>        type=Path,</code><span>Convert the destination into a path.</span></div>
+<div class="row" id="f21L198"><a href="#f21L198">198</a><code>        default=FILES[TARGET_CONFIDENCE].parent / "confidence_typing_features.csv",</code><span>Default to a new CSV beside the raw file.</span></div>
+<div class="row" id="f21L199"><a href="#f21L199">199</a><code>        help="Path to optional output features CSV",</code><span>Describe the destination in help.</span></div>
+<div class="row" id="f21L200"><a href="#f21L200">200</a><code>    )</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div class="row" id="f21L201"><a href="#f21L201">201</a><code>    args = parser.parse_args()</code><span>Read the supplied options or their defaults.</span></div>
+<div class="row" id="f21L202"><a href="#f21L202">202</a><code>    build_confidence_features(args.raw, args.output)</code><span>Run extraction and write the CSV.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f21L205"><a href="#f21L205">205</a><code>if __name__ == "__main__":</code><span>True only when this file is run directly. Importing its functions skips the indented block.</span></div>
+<div class="row" id="f21L206"><a href="#f21L206">206</a><code>    main()</code><span>Start the standalone exporter.</span></div></article>
+<article id="f8"><h2>src/data/validate_data.py</h2><div class="row" id="f8L1"><a href="#f8L1">1</a><code>import numpy as np</code><span>Load this module. NumPy handles numeric arrays. np is its short name.</span></div>
+<div class="row" id="f8L2"><a href="#f8L2">2</a><code>from config import FEATURES, GROUP_COL, LABELS</code><span>Bring FEATURES, GROUP_COL, LABELS into this file from config.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f8L4"><a href="#f8L4">4</a><code># Timing metrics are undefined (NaN) when a user only presses a single key</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f8L5"><a href="#f8L5">5</a><code>TIMING = ["keypresses_per_minute", "mean_interkey_ms", "std_interkey_ms"]</code><span>These three values may be undefined when there is only one key.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f8L8"><a href="#f8L8">8</a><code>def validate_inputs(data, target):</code><span>Define the input check shared by training and prediction.</span></div>
+<div class="row" id="f8L9"><a href="#f8L9">9</a><code>    """Validate feature types, ranges, and missingness rules; return float DataFrame."""</code><span>A docstring describes the purpose of this module, class or function.</span></div>
+<div class="row" id="f8L10"><a href="#f8L10">10</a><code>    x = data[FEATURES[target]].astype(float)</code><span>Select the 11 required columns in order and convert them to decimal numbers.</span></div>
+<div class="row" id="f8L11"><a href="#f8L11">11</a><code>    allowed = x.columns.intersection(TIMING)</code><span>Find which selected columns are timing exceptions.</span></div>
+<div class="row" id="f8L12"><a href="#f8L12">12</a><code>    # Disallow NaNs anywhere except in timing columns for single-key (keypress_count == 1) rows</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f8L13"><a href="#f8L13">13</a><code>    if x.drop(columns=allowed).isna().any().any() or x.loc[x.keypress_count &gt; 1, allowed].isna().any().any():</code><span>Check all other columns for missing values. Also check timing columns in rows with more than one key. Either failure enters the block.</span></div>
+<div class="row" id="f8L14"><a href="#f8L14">14</a><code>        raise ValueError("Missing typing measurements")</code><span>Report missing data.</span></div>
+<div class="row" id="f8L15"><a href="#f8L15">15</a><code>    # Typing counts, durations, and rates cannot be infinite or negative</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f8L16"><a href="#f8L16">16</a><code>    if np.isinf(x).any().any() or (x &lt; 0).any().any() or (x.keypress_count &lt; 1).any():</code><span>Reject infinity, negative values or a key count below one. This does not check every possible inconsistency.</span></div>
+<div class="row" id="f8L17"><a href="#f8L17">17</a><code>        raise ValueError("Invalid typing measurements")</code><span>Stop on an impossible value covered by those checks.</span></div>
+<div class="row" id="f8L18"><a href="#f8L18">18</a><code>    return x</code><span>Return the ordered numeric table.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f8L21"><a href="#f8L21">21</a><code>def validate_dataset(data, target):</code><span>Define extra checks for labeled data.</span></div>
+<div class="row" id="f8L22"><a href="#f8L22">22</a><code>    """Validate participant IDs, target labels, and all input features for a dataset."""</code><span>A docstring describes the purpose of this module, class or function.</span></div>
+<div class="row" id="f8L23"><a href="#f8L23">23</a><code>    if data[GROUP_COL].isna().any() or not data[target].isin(LABELS[target]).all():</code><span>Look for missing participant IDs or labels outside 0, 1, 2.</span></div>
+<div class="row" id="f8L24"><a href="#f8L24">24</a><code>        raise ValueError("Invalid participant or target")</code><span>Stop on either problem.</span></div>
+<div class="row" id="f8L25"><a href="#f8L25">25</a><code>    validate_inputs(data, target)</code><span>Run the shared checks. Here only errors matter, so the converted table is discarded.</span></div></article>
+<article id="f6"><h2>src/data/eda.py</h2><div class="row" id="f6L1"><a href="#f6L1">1</a><code>from config import FEATURES, REPORTS_OUTPUT_DIR</code><span>Bring FEATURES, REPORTS_OUTPUT_DIR into this file from config.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f6L4"><a href="#f6L4">4</a><code>def run_eda(data, target):</code><span>Define exploratory data analysis, a summary of what the data looks like.</span></div>
+<div class="row" id="f6L5"><a href="#f6L5">5</a><code>    """Compute per-class descriptive statistics and save them to outputs/reports/."""</code><span>A docstring describes the purpose of this module, class or function.</span></div>
+<div class="row" id="f6L6"><a href="#f6L6">6</a><code>    REPORTS_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)</code><span>Create this folder and missing parent folders. Allow the folder to exist already.</span></div>
+<div class="row" id="f6L7"><a href="#f6L7">7</a><code>    summary = data.groupby(target)[FEATURES[target]].describe()</code><span>Group rows by class and summarize each input with count, mean, spread, minimum, quartiles and maximum.</span></div>
+<div class="row" id="f6L8"><a href="#f6L8">8</a><code>    summary.to_csv(REPORTS_OUTPUT_DIR / f"{target}_summary.csv")</code><span>Save the class summaries as a spreadsheet-readable file.</span></div>
+<div class="row" id="f6L9"><a href="#f6L9">9</a><code>    return summary</code><span>Return the summary table.</span></div></article>
+<article id="f19"><h2>src/preprocessing/clean_data.py</h2><div class="row" id="f19L1"><a href="#f19L1">1</a><code>from sklearn.model_selection import GroupShuffleSplit</code><span>Bring GroupShuffleSplit into this file from sklearn.model_selection.</span></div>
+<div class="row" id="f19L2"><a href="#f19L2">2</a><code>from config import FEATURES, GROUP_COL, PROCESSED_DATA_DIR, RANDOM_STATE, TEST_SIZE</code><span>Bring FEATURES, GROUP_COL, PROCESSED_DATA_DIR, RANDOM_STATE, TEST_SIZE into this file from config.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f19L5"><a href="#f19L5">5</a><code>def save_processed_splits(data, target):</code><span>Define a function that makes and saves two independent groups of people.</span></div>
+<div class="row" id="f19L6"><a href="#f19L6">6</a><code>    """Split data 80/20 by participant_id (no leakage) and save train/test CSVs."""</code><span>A docstring describes the purpose of this module, class or function.</span></div>
+<div class="row" id="f19L7"><a href="#f19L7">7</a><code>    # GroupShuffleSplit ensures all rows from a participant stay in either train or test</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f19L8"><a href="#f19L8">8</a><code>    split = GroupShuffleSplit(n_splits=1, test_size=TEST_SIZE, random_state=RANDOM_STATE)</code><span>Configure one random split by people. The seed makes it repeatable.</span></div>
+<div class="row" id="f19L9"><a href="#f19L9">9</a><code>    indices = next(split.split(data, groups=data[GROUP_COL]))</code><span>Take the first pair of row-position arrays from the splitter. Participant IDs define groups.</span></div>
+<div class="row" id="f19L10"><a href="#f19L10">10</a><code>    # Keep only participant_id, model input features, and the target column</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f19L11"><a href="#f19L11">11</a><code>    frame = data[[GROUP_COL, *FEATURES[target], target]]</code><span>Expand the feature list with *. Keep participant ID and label alongside it, leaving question ID behind.</span></div>
+<div class="row" id="f19L12"><a href="#f19L12">12</a><code>    PROCESSED_DATA_DIR.mkdir(parents=True, exist_ok=True)</code><span>Create this folder and missing parent folders. Allow the folder to exist already.</span></div>
+<div class="row" id="f19L13"><a href="#f19L13">13</a><code>    parts = []</code><span>Prepare a list to hold two tables.</span></div>
+<div class="row" id="f19L14"><a href="#f19L14">14</a><code>    for name, idx in zip(["train", "test"], indices):</code><span>Pair train with the first index array and test with the second.</span></div>
+<div class="row" id="f19L15"><a href="#f19L15">15</a><code>        part = frame.iloc[idx].copy()</code><span>Select rows by position and copy them.</span></div>
+<div class="row" id="f19L16"><a href="#f19L16">16</a><code>        part.to_csv(PROCESSED_DATA_DIR / f"{target.split('_')[0]}_{name}.csv", index=False)</code><span>Take confidence from confidence_rating and make confidence_train.csv or confidence_test.csv.</span></div>
+<div class="row" id="f19L17"><a href="#f19L17">17</a><code>        parts.append(part)</code><span>Keep the table in memory too.</span></div>
+<div class="row" id="f19L18"><a href="#f19L18">18</a><code>    return tuple(parts)</code><span>Return the pair for unpacking on main.py line 142.</span></div></article>
+<article id="f20"><h2>src/preprocessing/feature_engineering.py</h2><div class="row" id="f20L1"><a href="#f20L1">1</a><code>from sklearn.impute import SimpleImputer</code><span>Bring SimpleImputer into this file from sklearn.impute.</span></div>
+<div class="row" id="f20L2"><a href="#f20L2">2</a><code>from sklearn.pipeline import make_pipeline</code><span>Bring make_pipeline into this file from sklearn.pipeline.</span></div>
+<div class="row" id="f20L3"><a href="#f20L3">3</a><code>from sklearn.preprocessing import RobustScaler</code><span>Bring RobustScaler into this file from sklearn.preprocessing.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f20L6"><a href="#f20L6">6</a><code>def build_preprocessing_pipeline():</code><span>Build an unfitted sequence of transformations.</span></div>
+<div class="row" id="f20L7"><a href="#f20L7">7</a><code>    """Impute missing values with the training median and scale robustly against outliers."""</code><span>A docstring describes the purpose of this module, class or function.</span></div>
+<div class="row" id="f20L8"><a href="#f20L8">8</a><code>    # Single-key responses have no interkey intervals or typing speed.</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f20L9"><a href="#f20L9">9</a><code>    return make_pipeline(SimpleImputer(strategy="median"), RobustScaler())</code><span>Fill missing values with each training column’s median. Then subtract the median and normally divide by the middle 50% range. This keeps large time units from dominating SVM distances.</span></div></article>
+<article id="f15"><h2>src/models/random_forest.py</h2><div class="row" id="f15L1"><a href="#f15L1">1</a><code>from sklearn.ensemble import RandomForestClassifier</code><span>Bring RandomForestClassifier into this file from sklearn.ensemble.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f15L3"><a href="#f15L3">3</a><code>from config import RANDOM_STATE</code><span>Bring RANDOM_STATE into this file from config.</span></div>
+<div class="row" id="f15L4"><a href="#f15L4">4</a><code>from src.models.training import train_classifier</code><span>Bring train_classifier into this file from src.models.training.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f15L7"><a href="#f15L7">7</a><code>def train_random_forest(train_df, test_df, target_col):</code><span>Define the forest training function stored in main’s trainers list.</span></div>
+<div class="row" id="f15L8"><a href="#f15L8">8</a><code>    """Train and tune a Random Forest classifier using grouped CV."""</code><span>A docstring describes the purpose of this module, class or function.</span></div>
+<div class="row" id="f15L9"><a href="#f15L9">9</a><code>    return train_classifier(</code><span>Delegate the shared work and return its result.</span></div>
+<div class="row" id="f15L10"><a href="#f15L10">10</a><code>        train_df, test_df, target_col, "Random Forest",</code><span>Pass the two tables, label column and display name.</span></div>
+<div class="row" id="f15L11"><a href="#f15L11">11</a><code>        RandomForestClassifier(n_estimators=120, random_state=RANDOM_STATE),</code><span>Create 120 randomized decision trees. Their class estimates are averaged for a prediction.</span></div>
+<div class="row" id="f15L12"><a href="#f15L12">12</a><code>        # Tune leaf size (regularization) and class weighting (handles class imbalance)</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f15L13"><a href="#f15L13">13</a><code>        {"clf__min_samples_leaf": [1, 5], "clf__class_weight": [None, "balanced"]},</code><span>Try leaves with at least 1 or 5 examples and ordinary or inverse-frequency class weights. Two times two gives four combinations.</span></div>
+<div class="row" id="f15L14"><a href="#f15L14">14</a><code>    )</code><span>Close the open expression above. A trailing comma separates entries.</span></div></article>
+<article id="f16"><h2>src/models/svm.py</h2><div class="row" id="f16L1"><a href="#f16L1">1</a><code>from sklearn.svm import SVC</code><span>Bring SVC into this file from sklearn.svm.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f16L3"><a href="#f16L3">3</a><code>from config import RANDOM_STATE</code><span>Bring RANDOM_STATE into this file from config.</span></div>
+<div class="row" id="f16L4"><a href="#f16L4">4</a><code>from src.models.training import train_classifier</code><span>Bring train_classifier into this file from src.models.training.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f16L7"><a href="#f16L7">7</a><code>def train_svm(train_df, test_df, target_col):</code><span>Define the support vector machine training function.</span></div>
+<div class="row" id="f16L8"><a href="#f16L8">8</a><code>    """Train and tune an RBF SVM classifier using grouped CV."""</code><span>A docstring describes the purpose of this module, class or function.</span></div>
+<div class="row" id="f16L9"><a href="#f16L9">9</a><code>    return train_classifier(</code><span>Use the same search and evaluation code as the forest.</span></div>
+<div class="row" id="f16L10"><a href="#f16L10">10</a><code>        train_df,</code><span>Supply training examples.</span></div>
+<div class="row" id="f16L11"><a href="#f16L11">11</a><code>        test_df,</code><span>Supply unseen test examples.</span></div>
+<div class="row" id="f16L12"><a href="#f16L12">12</a><code>        target_col,</code><span>Name the answer column.</span></div>
+<div class="row" id="f16L13"><a href="#f16L13">13</a><code>        "SVM",</code><span>Identify this algorithm in reports.</span></div>
+<div class="row" id="f16L14"><a href="#f16L14">14</a><code>        # Model selection uses hard labels. Calibrate only if selected for export.</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f16L15"><a href="#f16L15">15</a><code>        SVC(random_state=RANDOM_STATE),</code><span>Create a classifier using the default RBF kernel. It uses similarity between inputs to learn curved class boundaries.</span></div>
+<div class="row" id="f16L16"><a href="#f16L16">16</a><code>        # Tune regularization C and class weighting</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f16L17"><a href="#f16L17">17</a><code>        {"clf__C": [1, 5], "clf__class_weight": [None, "balanced"]},</code><span>Try two C values and two weighting choices. Larger C penalizes training mistakes more. clf__ routes settings to the classifier step.</span></div>
+<div class="row" id="f16L18"><a href="#f16L18">18</a><code>    )</code><span>Close the open expression above. A trailing comma separates entries.</span></div></article>
+<article id="f17"><h2>src/models/training.py</h2><div class="row" id="f17L1"><a href="#f17L1">1</a><code>from sklearn.inspection import permutation_importance</code><span>Bring permutation_importance into this file from sklearn.inspection.</span></div>
+<div class="row" id="f17L2"><a href="#f17L2">2</a><code>from sklearn.model_selection import GridSearchCV, StratifiedGroupKFold</code><span>Bring GridSearchCV, StratifiedGroupKFold into this file from sklearn.model_selection.</span></div>
+<div class="row" id="f17L3"><a href="#f17L3">3</a><code>from sklearn.pipeline import Pipeline</code><span>Bring Pipeline into this file from sklearn.pipeline.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f17L5"><a href="#f17L5">5</a><code>from config import CV_FOLDS, FEATURES, GROUP_COL, LABELS, RANDOM_STATE</code><span>Bring CV_FOLDS, FEATURES, GROUP_COL, LABELS, RANDOM_STATE into this file from config.</span></div>
+<div class="row" id="f17L6"><a href="#f17L6">6</a><code>from src.evaluation.metrics import evaluate_predictions</code><span>Bring evaluate_predictions into this file from src.evaluation.metrics.</span></div>
+<div class="row" id="f17L7"><a href="#f17L7">7</a><code>from src.preprocessing.feature_engineering import build_preprocessing_pipeline</code><span>Bring build_preprocessing_pipeline into this file from src.preprocessing.feature_engineering.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f17L10"><a href="#f17L10">10</a><code>def grouped_folds(train, target):</code><span>Define how to divide training participants for validation.</span></div>
+<div class="row" id="f17L11"><a href="#f17L11">11</a><code>    """Validate every training response once, keeping each participant in one fold."""</code><span>A docstring describes the purpose of this module, class or function.</span></div>
+<div class="row" id="f17L12"><a href="#f17L12">12</a><code>    cv = StratifiedGroupKFold(CV_FOLDS, shuffle=True, random_state=RANDOM_STATE)</code><span>Make four folds, aiming for similar class proportions while keeping people together.</span></div>
+<div class="row" id="f17L13"><a href="#f17L13">13</a><code>    return cv.split(train, train[target], groups=train[GROUP_COL])</code><span>Yield pairs of positions for fitting and validation. The target helps balance classes and IDs keep groups intact.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f17L16"><a href="#f17L16">16</a><code>def train_classifier(train, test, target, name, classifier, grid):</code><span>Accept either algorithm and its menu of settings.</span></div>
+<div class="row" id="f17L17"><a href="#f17L17">17</a><code>    """Fit a preprocessing+classifier pipeline with StratifiedGroupKFold GridSearchCV."""</code><span>A docstring describes the purpose of this module, class or function.</span></div>
+<div class="row" id="f17L18"><a href="#f17L18">18</a><code>    columns = FEATURES[target]</code><span>Look up the ordered 11 input names.</span></div>
+<div class="row" id="f17L19"><a href="#f17L19">19</a><code>    # Wrap preprocessing inside Pipeline so imputer/scaler fit only on each training fold</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f17L20"><a href="#f17L20">20</a><code>    pipeline = Pipeline([</code><span>Combine transformations and learning in one fitted object.</span></div>
+<div class="row" id="f17L21"><a href="#f17L21">21</a><code>        ("preprocess", build_preprocessing_pipeline()),</code><span>First fill missing values and scale using only the current fitting rows.</span></div>
+<div class="row" id="f17L22"><a href="#f17L22">22</a><code>        ("clf", classifier),</code><span>Then train the chosen classifier on transformed numbers.</span></div>
+<div class="row" id="f17L23"><a href="#f17L23">23</a><code>    ])</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div class="row" id="f17L24"><a href="#f17L24">24</a><code>    # Preserve class proportions while keeping each participant's rows in a single fold</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f17L25"><a href="#f17L25">25</a><code>    cv = list(grouped_folds(train, target))</code><span>Collect the four splits so every setting gets the same validation groups.</span></div>
+<div class="row" id="f17L26"><a href="#f17L26">26</a><code>    search = GridSearchCV(pipeline, grid, scoring="f1_macro", cv=cv, n_jobs=2)</code><span>Compare settings using mean macro F1 and up to two parallel workers.</span></div>
+<div class="row" id="f17L27"><a href="#f17L27">27</a><code>    search.fit(train[columns], train[target])</code><span>Fit four settings across four folds, then automatically refit the winner on all training rows.</span></div>
+<div class="row" id="f17L28"><a href="#f17L28">28</a><code>    model = search.best_estimator_</code><span>Retrieve that fitted pipeline.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f17L30"><a href="#f17L30">30</a><code>    # Evaluate the best CV pipeline on the held-out unseen participants</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f17L31"><a href="#f17L31">31</a><code>    x, y = test[columns], test[target]</code><span>Separate unseen inputs x from known answers y.</span></div>
+<div class="row" id="f17L32"><a href="#f17L32">32</a><code>    importance = permutation_importance(</code><span>Measure how much the score changes when each column is shuffled.</span></div>
+<div class="row" id="f17L33"><a href="#f17L33">33</a><code>        model, x, y, scoring="f1_macro", n_repeats=3, random_state=RANDOM_STATE</code><span>Repeat each shuffle three times. A drop suggests the model relied on that column, without proving causation.</span></div>
+<div class="row" id="f17L34"><a href="#f17L34">34</a><code>    )</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div class="row" id="f17L35"><a href="#f17L35">35</a><code>    return {</code><span>Package results for main.py.</span></div>
+<div class="row" id="f17L36"><a href="#f17L36">36</a><code>        "model_name": name,</code><span>Return the display name.</span></div>
+<div class="row" id="f17L37"><a href="#f17L37">37</a><code>        "estimator": model,</code><span>Return the reusable fitted model.</span></div>
+<div class="row" id="f17L38"><a href="#f17L38">38</a><code>        "best_params": search.best_params_,</code><span>Return the best settings.</span></div>
+<div class="row" id="f17L39"><a href="#f17L39">39</a><code>        "cv_best_macro_f1": round(float(search.best_score_), 4),</code><span>Return the best average validation F1 rounded to four places.</span></div>
+<div class="row" id="f17L40"><a href="#f17L40">40</a><code>        "test_metrics": evaluate_predictions(y, model.predict(x), LABELS[target]),</code><span>Predict unseen classes and compare with the true answers.</span></div>
+<div class="row" id="f17L41"><a href="#f17L41">41</a><code>        "feature_names": columns,</code><span>Keep names in input order.</span></div>
+<div class="row" id="f17L42"><a href="#f17L42">42</a><code>        "feature_importances": importance.importances_mean,</code><span>Keep the mean score drop per input. Negative drops are possible.</span></div>
+<div class="row" id="f17L43"><a href="#f17L43">43</a><code>    }</code><span>Close the open expression above. A trailing comma separates entries.</span></div></article>
+<article id="f10"><h2>src/evaluation/metrics.py</h2><div class="row" id="f10L1"><a href="#f10L1">1</a><code>"""Evaluation metrics computation for multi-class behavioral classification."""</code><span>A docstring describes the purpose of this module, class or function.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f10L3"><a href="#f10L3">3</a><code>from typing import Any</code><span>Bring Any into this file from typing.</span></div>
+<div class="row" id="f10L4"><a href="#f10L4">4</a><code>import numpy as np</code><span>Load this module. NumPy handles numeric arrays. np is its short name.</span></div>
+<div class="row" id="f10L5"><a href="#f10L5">5</a><code>from sklearn.metrics import (</code><span>Bring the names below into this file from sklearn.metrics.</span></div>
+<div class="row" id="f10L6"><a href="#f10L6">6</a><code>    accuracy_score,</code><span>Import this scoring helper for use in the calculation below.</span></div>
+<div class="row" id="f10L7"><a href="#f10L7">7</a><code>    balanced_accuracy_score,</code><span>Import this scoring helper for use in the calculation below.</span></div>
+<div class="row" id="f10L8"><a href="#f10L8">8</a><code>    classification_report,</code><span>Import this scoring helper for use in the calculation below.</span></div>
+<div class="row" id="f10L9"><a href="#f10L9">9</a><code>    confusion_matrix,</code><span>Import this scoring helper for use in the calculation below.</span></div>
+<div class="row" id="f10L10"><a href="#f10L10">10</a><code>    f1_score,</code><span>Import this scoring helper for use in the calculation below.</span></div>
+<div class="row" id="f10L11"><a href="#f10L11">11</a><code>    precision_score,</code><span>Import this scoring helper for use in the calculation below.</span></div>
+<div class="row" id="f10L12"><a href="#f10L12">12</a><code>    recall_score,</code><span>Import this scoring helper for use in the calculation below.</span></div>
+<div class="row" id="f10L13"><a href="#f10L13">13</a><code>)</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f10L18"><a href="#f10L18">18</a><code>def evaluate_predictions(y_true: np.ndarray, y_pred: np.ndarray, names: dict) -&gt; dict[str, Any]:</code><span>Receive correct answers, predictions and the ID-to-name dictionary.</span></div>
+<div class="row" id="f10L19"><a href="#f10L19">19</a><code>    """Compute all required classification metrics and confusion matrix."""</code><span>A docstring describes the purpose of this module, class or function.</span></div>
+<div class="row" id="f10L20"><a href="#f10L20">20</a><code>    labels = sorted(names.keys())</code><span>Sort IDs into 0, 1, 2.</span></div>
+<div class="row" id="f10L21"><a href="#f10L21">21</a><code>    target_names = [names[i] for i in labels]</code><span>Build matching names in the same order.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f10L23"><a href="#f10L23">23</a><code>    return {</code><span>Collect the following results under named keys.</span></div>
+<div class="row" id="f10L24"><a href="#f10L24">24</a><code>        "accuracy": round(float(accuracy_score(y_true, y_pred)), 4),</code><span>Correct predictions divided by all predictions, rounded to four places.</span></div>
+<div class="row" id="f10L25"><a href="#f10L25">25</a><code>        "precision_macro": round(float(precision_score(y_true, y_pred, average="macro", zero_division=0)), 4),</code><span>For each predicted class, what fraction was right? Average equally. Undefined divisions count as zero.</span></div>
+<div class="row" id="f10L26"><a href="#f10L26">26</a><code>        "recall_macro": round(float(recall_score(y_true, y_pred, average="macro", zero_division=0)), 4),</code><span>For each actual class, what fraction was found? Average equally.</span></div>
+<div class="row" id="f10L27"><a href="#f10L27">27</a><code>        "macro_f1": round(float(f1_score(y_true, y_pred, average="macro", zero_division=0)), 4),</code><span>Compute 2 × precision × recall / (precision + recall) per class, then average the three F1 values.</span></div>
+<div class="row" id="f10L28"><a href="#f10L28">28</a><code>        "weighted_f1": round(float(f1_score(y_true, y_pred, average="weighted", zero_division=0)), 4),</code><span>Average class F1 scores weighted by actual class counts.</span></div>
+<div class="row" id="f10L29"><a href="#f10L29">29</a><code>        "balanced_accuracy": round(float(balanced_accuracy_score(y_true, y_pred)), 4),</code><span>Average recall across actual classes. Here it equals macro recall.</span></div>
+<div class="row" id="f10L30"><a href="#f10L30">30</a><code>        "confusion_matrix": confusion_matrix(y_true, y_pred, labels=labels).tolist(),</code><span>Count actual rows versus predicted columns and convert the array to ordinary lists.</span></div>
+<div class="row" id="f10L31"><a href="#f10L31">31</a><code>        "classification_report": classification_report(</code><span>Start a detailed text breakdown.</span></div>
+<div class="row" id="f10L32"><a href="#f10L32">32</a><code>            y_true, y_pred, labels=labels, target_names=target_names, zero_division=0</code><span>Pair true and predicted answers with ordered labels. Support means the number of actual examples.</span></div>
+<div class="row" id="f10L33"><a href="#f10L33">33</a><code>        ),</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div class="row" id="f10L34"><a href="#f10L34">34</a><code>    }</code><span>Close the open expression above. A trailing comma separates entries.</span></div></article>
+<article id="f11"><h2>src/evaluation/visualization.py</h2><div class="row" id="f11L1"><a href="#f11L1">1</a><code>"""Evaluation and comparison visualizations."""</code><span>A docstring describes the purpose of this module, class or function.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f11L3"><a href="#f11L3">3</a><code>from pathlib import Path</code><span>Bring Path into this file from pathlib.</span></div>
+<div class="row" id="f11L4"><a href="#f11L4">4</a><code>import numpy as np</code><span>Load this module. NumPy handles numeric arrays. np is its short name.</span></div>
+<div class="row" id="f11L5"><a href="#f11L5">5</a><code>import pandas as pd</code><span>Load this module. pandas works with tables. pd is its short name.</span></div>
+<div class="row" id="f11L6"><a href="#f11L6">6</a><code>import matplotlib</code><span>Load this module. It builds plots.</span></div>
+<div class="row" id="f11L7"><a href="#f11L7">7</a><code>matplotlib.use("Agg")</code><span>Choose a backend that renders files without opening a window.</span></div>
+<div class="row" id="f11L8"><a href="#f11L8">8</a><code>import matplotlib.pyplot as plt</code><span>Load this module. plt is the short name for plotting functions.</span></div>
+<div class="row" id="f11L9"><a href="#f11L9">9</a><code>import seaborn as sns</code><span>Load this module. sns is the short name for statistical charts.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f11L11"><a href="#f11L11">11</a><code>from config import COMPARISON_OUTPUT_DIR</code><span>Bring COMPARISON_OUTPUT_DIR into this file from config.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f11L14"><a href="#f11L14">14</a><code>def plot_confusion_matrix(</code><span>Define the function for a colored error table.</span></div>
+<div class="row" id="f11L15"><a href="#f11L15">15</a><code>    labels: list[str],</code><span>Receive the three readable names.</span></div>
+<div class="row" id="f11L16"><a href="#f11L16">16</a><code>    cm: list[list[int]] | np.ndarray,</code><span>Accept a nested list or numeric array of counts.</span></div>
+<div class="row" id="f11L17"><a href="#f11L17">17</a><code>    title: str,</code><span>Receive the chart title.</span></div>
+<div class="row" id="f11L18"><a href="#f11L18">18</a><code>    save_path: Path,</code><span>Receive the output path.</span></div>
+<div class="row" id="f11L19"><a href="#f11L19">19</a><code>) -&gt; None:</code><span>The function saves a file and returns no value.</span></div>
+<div class="row" id="f11L20"><a href="#f11L20">20</a><code>    """Save a labeled confusion matrix heatmap."""</code><span>A docstring describes the purpose of this module, class or function.</span></div>
+<div class="row" id="f11L21"><a href="#f11L21">21</a><code>    save_path.parent.mkdir(parents=True, exist_ok=True)</code><span>Create this folder and missing parent folders. Allow the folder to exist already.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f11L23"><a href="#f11L23">23</a><code>    fig, ax = plt.subplots(figsize=(6, 5))</code><span>Create a figure and drawing area. figsize gives width and height in inches.</span></div>
+<div class="row" id="f11L24"><a href="#f11L24">24</a><code>    sns.heatmap(</code><span>Start a color-coded grid.</span></div>
+<div class="row" id="f11L25"><a href="#f11L25">25</a><code>        np.array(cm),</code><span>Convert counts to an array.</span></div>
+<div class="row" id="f11L26"><a href="#f11L26">26</a><code>        annot=True,</code><span>Write the count inside each square.</span></div>
+<div class="row" id="f11L27"><a href="#f11L27">27</a><code>        fmt="d",</code><span>Use whole numbers.</span></div>
+<div class="row" id="f11L28"><a href="#f11L28">28</a><code>        cmap="Blues",</code><span>Use shades of blue.</span></div>
+<div class="row" id="f11L29"><a href="#f11L29">29</a><code>        xticklabels=labels,</code><span>Label predicted columns.</span></div>
+<div class="row" id="f11L30"><a href="#f11L30">30</a><code>        yticklabels=labels,</code><span>Label actual rows.</span></div>
+<div class="row" id="f11L31"><a href="#f11L31">31</a><code>        ax=ax,</code><span>Draw on the existing axes.</span></div>
+<div class="row" id="f11L32"><a href="#f11L32">32</a><code>    )</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div class="row" id="f11L33"><a href="#f11L33">33</a><code>    ax.set_title(title)</code><span>Place a heading above the plot.</span></div>
+<div class="row" id="f11L34"><a href="#f11L34">34</a><code>    ax.set_xlabel("Predicted Label")</code><span>Explain the horizontal direction.</span></div>
+<div class="row" id="f11L35"><a href="#f11L35">35</a><code>    ax.set_ylabel("True Label")</code><span>Explain the vertical direction.</span></div>
+<div class="row" id="f11L36"><a href="#f11L36">36</a><code>    plt.tight_layout()</code><span>Adjust spacing so labels fit.</span></div>
+<div class="row" id="f11L37"><a href="#f11L37">37</a><code>    plt.savefig(save_path, dpi=200, bbox_inches="tight")</code><span>Write a tightly cropped PNG at 200 dots per inch.</span></div>
+<div class="row" id="f11L38"><a href="#f11L38">38</a><code>    plt.close()</code><span>Release the figure’s memory.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f11L41"><a href="#f11L41">41</a><code>def plot_feature_importance(</code><span>Define the feature ranking plot.</span></div>
+<div class="row" id="f11L42"><a href="#f11L42">42</a><code>    feature_names: list[str],</code><span>Receive ordered input names.</span></div>
+<div class="row" id="f11L43"><a href="#f11L43">43</a><code>    importances: np.ndarray,</code><span>Receive score changes in matching order.</span></div>
+<div class="row" id="f11L44"><a href="#f11L44">44</a><code>    title: str,</code><span>Receive the heading.</span></div>
+<div class="row" id="f11L45"><a href="#f11L45">45</a><code>    save_path: Path,</code><span>Receive the destination.</span></div>
+<div class="row" id="f11L46"><a href="#f11L46">46</a><code>    top_n: int = 15,</code><span>Show at most 15 by default. All 11 fit.</span></div>
+<div class="row" id="f11L47"><a href="#f11L47">47</a><code>) -&gt; None:</code><span>No return value is needed.</span></div>
+<div class="row" id="f11L48"><a href="#f11L48">48</a><code>    """Save a horizontal bar chart of top feature importances."""</code><span>A docstring describes the purpose of this module, class or function.</span></div>
+<div class="row" id="f11L49"><a href="#f11L49">49</a><code>    save_path.parent.mkdir(parents=True, exist_ok=True)</code><span>Create this folder and missing parent folders. Allow the folder to exist already.</span></div>
+<div class="row" id="f11L50"><a href="#f11L50">50</a><code>    df_imp = (</code><span>Build the plotting table in stages.</span></div>
+<div class="row" id="f11L51"><a href="#f11L51">51</a><code>        pd.DataFrame({"feature": feature_names, "importance": importances})</code><span>Pair each input name with its importance.</span></div>
+<div class="row" id="f11L52"><a href="#f11L52">52</a><code>        .sort_values("importance", ascending=False)</code><span>Sort largest score drop first.</span></div>
+<div class="row" id="f11L53"><a href="#f11L53">53</a><code>        .head(top_n)</code><span>Keep up to the requested number.</span></div>
+<div class="row" id="f11L54"><a href="#f11L54">54</a><code>    )</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div class="row" id="f11L55"><a href="#f11L55">55</a><code>    fig, ax = plt.subplots(figsize=(8, 5.5))</code><span>Create a figure and drawing area. figsize gives width and height in inches.</span></div>
+<div class="row" id="f11L56"><a href="#f11L56">56</a><code>    sns.barplot(data=df_imp, y="feature", x="importance", hue="feature", palette="viridis", legend=False, ax=ax)</code><span>Draw horizontal colored bars, one per feature, without a redundant legend.</span></div>
+<div class="row" id="f11L57"><a href="#f11L57">57</a><code>    ax.set_title(title)</code><span>Place a heading above the plot.</span></div>
+<div class="row" id="f11L58"><a href="#f11L58">58</a><code>    ax.set_xlabel("Importance Score")</code><span>Label the horizontal score scale.</span></div>
+<div class="row" id="f11L59"><a href="#f11L59">59</a><code>    ax.set_ylabel("Behavioral Feature")</code><span>Label the vertical list of measurements.</span></div>
+<div class="row" id="f11L60"><a href="#f11L60">60</a><code>    plt.tight_layout()</code><span>Adjust spacing so labels fit.</span></div>
+<div class="row" id="f11L61"><a href="#f11L61">61</a><code>    plt.savefig(save_path, dpi=200, bbox_inches="tight")</code><span>Write a tightly cropped PNG at 200 dots per inch.</span></div>
+<div class="row" id="f11L62"><a href="#f11L62">62</a><code>    plt.close()</code><span>Release the figure’s memory.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f11L65"><a href="#f11L65">65</a><code>def plot_model_comparison(</code><span>Define the comparison chart.</span></div>
+<div class="row" id="f11L66"><a href="#f11L66">66</a><code>    results_df: pd.DataFrame,</code><span>Receive one result row per algorithm.</span></div>
+<div class="row" id="f11L67"><a href="#f11L67">67</a><code>    task_name: str,</code><span>Receive the task name.</span></div>
+<div class="row" id="f11L68"><a href="#f11L68">68</a><code>    save_path: Path | None = None,</code><span>Allow an optional custom filename.</span></div>
+<div class="row" id="f11L69"><a href="#f11L69">69</a><code>) -&gt; Path:</code><span>Return a filesystem path.</span></div>
+<div class="row" id="f11L70"><a href="#f11L70">70</a><code>    """Plot Accuracy, Precision, Recall, Macro F1, and Balanced Accuracy across models."""</code><span>A docstring describes the purpose of this module, class or function.</span></div>
+<div class="row" id="f11L71"><a href="#f11L71">71</a><code>    out_path = save_path or (COMPARISON_OUTPUT_DIR / f"{task_name.lower()}_model_comparison.png")</code><span>Use the requested path or construct a default comparison filename.</span></div>
+<div class="row" id="f11L72"><a href="#f11L72">72</a><code>    out_path.parent.mkdir(parents=True, exist_ok=True)</code><span>Create this folder and missing parent folders. Allow the folder to exist already.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f11L74"><a href="#f11L74">74</a><code>    metric_cols = ["accuracy", "precision_macro", "recall_macro", "macro_f1", "balanced_accuracy"]</code><span>Pick five test scores to display.</span></div>
+<div class="row" id="f11L75"><a href="#f11L75">75</a><code>    melted = results_df.melt(</code><span>Turn wide columns into rows for grouped bars.</span></div>
+<div class="row" id="f11L76"><a href="#f11L76">76</a><code>        id_vars=["model"],</code><span>Keep the algorithm name attached.</span></div>
+<div class="row" id="f11L77"><a href="#f11L77">77</a><code>        value_vars=metric_cols,</code><span>Stack the five selected scores.</span></div>
+<div class="row" id="f11L78"><a href="#f11L78">78</a><code>        var_name="Metric",</code><span>Name the new column of metric names.</span></div>
+<div class="row" id="f11L79"><a href="#f11L79">79</a><code>        value_name="Score",</code><span>Name the new numeric column.</span></div>
+<div class="row" id="f11L80"><a href="#f11L80">80</a><code>    )</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div class="row" id="f11L81"><a href="#f11L81">81</a><code>    fig, ax = plt.subplots(figsize=(9.5, 5))</code><span>Create a figure and drawing area. figsize gives width and height in inches.</span></div>
+<div class="row" id="f11L82"><a href="#f11L82">82</a><code>    sns.barplot(data=melted, x="Metric", y="Score", hue="model", palette="Set2", ax=ax)</code><span>Draw a bar per algorithm within each metric group.</span></div>
+<div class="row" id="f11L83"><a href="#f11L83">83</a><code>    ax.set_ylim(0, 1.05)</code><span>Leave space above the maximum possible score of one.</span></div>
+<div class="row" id="f11L84"><a href="#f11L84">84</a><code>    ax.axhline(0.75, color="red", linestyle="--", linewidth=1, label="Proposal Target (0.75)")</code><span>Draw the proposal goal. This line is a reference, not a measured result.</span></div>
+<div class="row" id="f11L85"><a href="#f11L85">85</a><code>    ax.set_title(f"{task_name} Prediction: Model Performance Comparison")</code><span>Place a heading above the plot.</span></div>
+<div class="row" id="f11L86"><a href="#f11L86">86</a><code>    ax.legend(loc="upper right")</code><span>Place the color key at top right.</span></div>
+<div class="row" id="f11L87"><a href="#f11L87">87</a><code>    plt.tight_layout()</code><span>Adjust spacing so labels fit.</span></div>
+<div class="row" id="f11L88"><a href="#f11L88">88</a><code>    plt.savefig(out_path, dpi=200, bbox_inches="tight")</code><span>Write a tightly cropped PNG at 200 dots per inch.</span></div>
+<div class="row" id="f11L89"><a href="#f11L89">89</a><code>    plt.close()</code><span>Release the figure’s memory.</span></div>
+<div class="row" id="f11L90"><a href="#f11L90">90</a><code>    return out_path</code><span>Tell the caller where the image was saved.</span></div></article>
+<article id="f13"><h2>src/inference/predict.py</h2><div class="row" id="f13L1"><a href="#f13L1">1</a><code>"""Predict confidence from a single Flutter behavioral record."""</code><span>A docstring describes the purpose of this module, class or function.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f13L3"><a href="#f13L3">3</a><code>import joblib</code><span>Load this module. It saves or loads fitted Python objects.</span></div>
+<div class="row" id="f13L4"><a href="#f13L4">4</a><code>import pandas as pd</code><span>Load this module. pandas works with tables. pd is its short name.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f13L6"><a href="#f13L6">6</a><code>from config import (</code><span>Bring the names below into this file from config.</span></div>
+<div class="row" id="f13L7"><a href="#f13L7">7</a><code>    CONFIDENCE_MODELS_DIR, FEATURES, LABELS,</code><span>Bring in the saved folder, feature order and class names.</span></div>
+<div class="row" id="f13L8"><a href="#f13L8">8</a><code>    TARGET_CONFIDENCE,</code><span>Bring in the target name.</span></div>
+<div class="row" id="f13L9"><a href="#f13L9">9</a><code>)</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div class="row" id="f13L10"><a href="#f13L10">10</a><code>from src.data.validate_data import validate_inputs</code><span>Bring validate_inputs into this file from src.data.validate_data.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f13L13"><a href="#f13L13">13</a><code>class BehavioralPredictor:</code><span>Define a reusable object that remembers a loaded pipeline.</span></div>
+<div class="row" id="f13L14"><a href="#f13L14">14</a><code>    """Loads the saved confidence pipeline and scores a single keystroke record."""</code><span>A docstring describes the purpose of this module, class or function.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f13L16"><a href="#f13L16">16</a><code>    def __init__(self, confidence_model_path=None):</code><span>Python calls this initializer when creating an instance. self is that instance.</span></div>
+<div class="row" id="f13L17"><a href="#f13L17">17</a><code>        self.confidence_model = joblib.load(</code><span>Load the saved pipeline into the instance. Only load trusted model files.</span></div>
+<div class="row" id="f13L18"><a href="#f13L18">18</a><code>            confidence_model_path or CONFIDENCE_MODELS_DIR / "best_confidence_model.joblib"</code><span>Use a supplied path if truthy, otherwise the project default.</span></div>
+<div class="row" id="f13L19"><a href="#f13L19">19</a><code>        )</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f13L21"><a href="#f13L21">21</a><code>    def predict(self, features):</code><span>Define the operation for one new dictionary of measurements.</span></div>
+<div class="row" id="f13L22"><a href="#f13L22">22</a><code>        """Validate input dict, predict confidence with class probabilities, and return result."""</code><span>A docstring describes the purpose of this module, class or function.</span></div>
+<div class="row" id="f13L23"><a href="#f13L23">23</a><code>        result = {}</code><span>Start an empty response.</span></div>
+<div class="row" id="f13L24"><a href="#f13L24">24</a><code>        target = TARGET_CONFIDENCE</code><span>Choose confidence_rating as the output key.</span></div>
+<div class="row" id="f13L25"><a href="#f13L25">25</a><code>        model = self.confidence_model</code><span>Give the stored pipeline a short local name.</span></div>
+<div class="row" id="f13L26"><a href="#f13L26">26</a><code>        missing = set(FEATURES[target]).difference(features)</code><span>Subtract supplied keys from required names to detect omissions.</span></div>
+<div class="row" id="f13L27"><a href="#f13L27">27</a><code>        if missing:</code><span>A nonempty set means at least one input is absent.</span></div>
+<div class="row" id="f13L28"><a href="#f13L28">28</a><code>            raise ValueError(f"Missing confidence features: {sorted(missing)}")</code><span>Stop and identify the absent fields.</span></div>
+<div class="row" id="f13L29"><a href="#f13L29">29</a><code>        # Validate types/ranges and enforce exact column order expected by the pipeline</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f13L30"><a href="#f13L30">30</a><code>        x = validate_inputs(pd.DataFrame([features]), target)</code><span>Wrap the dictionary in a one-row table and validate the ordered numeric inputs. Extra fields are ignored.</span></div>
+<div class="row" id="f13L31"><a href="#f13L31">31</a><code>        label = int(model.predict(x)[0])</code><span>Predict one class, select the first result and convert to an ordinary integer.</span></div>
+<div class="row" id="f13L32"><a href="#f13L32">32</a><code>        result[target] = label</code><span>Store the class ID under confidence_rating. This is now 0–2.</span></div>
+<div class="row" id="f13L33"><a href="#f13L33">33</a><code>        result["confidence_class_id"] = label</code><span>Store the same ID under a clearer name.</span></div>
+<div class="row" id="f13L34"><a href="#f13L34">34</a><code>        result["confidence_category"] = LABELS[target][label]</code><span>Translate the ID to Low, Medium or High.</span></div>
+<div class="row" id="f13L35"><a href="#f13L35">35</a><code>        result["confidence_probabilities"] = {}</code><span>Start with an empty probability dictionary.</span></div>
+<div class="row" id="f13L36"><a href="#f13L36">36</a><code>        if hasattr(model, "predict_proba"):</code><span>Check whether the model can estimate class probabilities.</span></div>
+<div class="row" id="f13L37"><a href="#f13L37">37</a><code>            result["confidence_probabilities"] = {</code><span>Construct a dictionary from the following pairs.</span></div>
+<div class="row" id="f13L38"><a href="#f13L38">38</a><code>                LABELS[target][int(k)]: round(float(p), 4)</code><span>Use the class name as key and round its probability to four places.</span></div>
+<div class="row" id="f13L39"><a href="#f13L39">39</a><code>                for k, p in zip(model.classes_, model.predict_proba(x)[0])</code><span>Pair model class IDs with the first row of probabilities using zip.</span></div>
+<div class="row" id="f13L40"><a href="#f13L40">40</a><code>            }</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div class="row" id="f13L41"><a href="#f13L41">41</a><code>        result["disclaimer"] = "Research estimates only. Not a clinical diagnosis."</code><span>Add a warning about interpretation.</span></div>
+<div class="row" id="f13L42"><a href="#f13L42">42</a><code>        return result</code><span>Send the completed dictionary back.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f13L45"><a href="#f13L45">45</a><code>def predict_from_dict(features):</code><span>Define a shortcut for a single call.</span></div>
+<div class="row" id="f13L46"><a href="#f13L46">46</a><code>    """Convenience wrapper to score a single feature dictionary."""</code><span>A docstring describes the purpose of this module, class or function.</span></div>
+<div class="row" id="f13L47"><a href="#f13L47">47</a><code>    return BehavioralPredictor().predict(features)</code><span>Create a predictor and score the input. Reuse one instance for repeated predictions to avoid reloading.</span></div></article>
+<article id="f5"><h2>tests/test_pipeline.py</h2><div class="row" id="f5L1"><a href="#f5L1">1</a><code>import ast</code><span>Load this module. It reads a literal from Flutter source.</span></div>
+<div class="row" id="f5L2"><a href="#f5L2">2</a><code>import hashlib</code><span>Load this module. It computes file fingerprints.</span></div>
+<div class="row" id="f5L3"><a href="#f5L3">3</a><code>import json</code><span>Load this module. It converts between text and Python data.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f5L5"><a href="#f5L5">5</a><code>import pandas as pd</code><span>Load this module. pandas works with tables. pd is its short name.</span></div>
+<div class="row" id="f5L6"><a href="#f5L6">6</a><code>import pytest</code><span>Load this module. It runs checks and verifies expected errors.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f5L8"><a href="#f5L8">8</a><code>from config import CONFIDENCE_MODELS_DIR, FILES, PROJECT_ROOT, TARGET_CONFIDENCE</code><span>Bring CONFIDENCE_MODELS_DIR, FILES, PROJECT_ROOT, TARGET_CONFIDENCE into this file from config.</span></div>
+<div class="row" id="f5L9"><a href="#f5L9">9</a><code>from config import FEATURES, GROUP_COL, LABELS, PROCESSED_DATA_DIR</code><span>Bring FEATURES, GROUP_COL, LABELS, PROCESSED_DATA_DIR into this file from config.</span></div>
+<div class="row" id="f5L10"><a href="#f5L10">10</a><code>from src.models.training import grouped_folds</code><span>Bring grouped_folds into this file from src.models.training.</span></div>
+<div class="row" id="f5L11"><a href="#f5L11">11</a><code>from src.data.load_data import load_raw_dataset</code><span>Bring load_raw_dataset into this file from src.data.load_data.</span></div>
+<div class="row" id="f5L12"><a href="#f5L12">12</a><code>from src.inference.predict import BehavioralPredictor</code><span>Bring BehavioralPredictor into this file from src.inference.predict.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f5L15"><a href="#f5L15">15</a><code>@pytest.mark.parametrize("target", FEATURES)</code><span>Ask pytest to run this check once for each target in FEATURES.</span></div>
+<div class="row" id="f5L16"><a href="#f5L16">16</a><code>def test_dataset(target):</code><span>Define the dataset check.</span></div>
+<div class="row" id="f5L17"><a href="#f5L17">17</a><code>    """Verify processed train/test splits preserve row counts, columns, and participant isolation."""</code><span>A docstring describes the purpose of this module, class or function.</span></div>
+<div class="row" id="f5L18"><a href="#f5L18">18</a><code>    raw = load_raw_dataset(target)</code><span>Rebuild the labeled table from the source.</span></div>
+<div class="row" id="f5L19"><a href="#f5L19">19</a><code>    prefix = target.split("_")[0]</code><span>Use the first word of the target name for filenames.</span></div>
+<div class="row" id="f5L20"><a href="#f5L20">20</a><code>    train, test = [</code><span>Unpack the next list into two tables.</span></div>
+<div class="row" id="f5L21"><a href="#f5L21">21</a><code>        pd.read_csv(PROCESSED_DATA_DIR / f"{prefix}_{part}.csv")</code><span>Read one saved CSV per iteration.</span></div>
+<div class="row" id="f5L22"><a href="#f5L22">22</a><code>        for part in ("train", "test")</code><span>Run the expression for train and then test.</span></div>
+<div class="row" id="f5L23"><a href="#f5L23">23</a><code>    ]</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div class="row" id="f5L24"><a href="#f5L24">24</a><code>    assert len(raw) == 4886 and raw[GROUP_COL].nunique() == 103</code><span>Require 4,886 usable answers from 103 people.</span></div>
+<div class="row" id="f5L25"><a href="#f5L25">25</a><code>    assert len(train) == 3885 and len(test) == 1001</code><span>Check the saved row counts.</span></div>
+<div class="row" id="f5L26"><a href="#f5L26">26</a><code>    assert len(train) + len(test) == len(raw)</code><span>Check that splitting lost no rows overall.</span></div>
+<div class="row" id="f5L27"><a href="#f5L27">27</a><code>    columns = [GROUP_COL, *FEATURES[target], target]</code><span>Construct the exact expected column order.</span></div>
+<div class="row" id="f5L28"><a href="#f5L28">28</a><code>    for split in (train, test):</code><span>Repeat these checks for both tables.</span></div>
+<div class="row" id="f5L29"><a href="#f5L29">29</a><code>        expected = raw.loc[raw[GROUP_COL].isin(split[GROUP_COL]), columns]</code><span>Select original answers belonging to this split’s participants.</span></div>
+<div class="row" id="f5L30"><a href="#f5L30">30</a><code>        pd.testing.assert_frame_equal(split, expected.reset_index(drop=True))</code><span>Compare all values and columns after restarting row numbers at zero.</span></div>
+<div class="row" id="f5L31"><a href="#f5L31">31</a><code>    assert set(train[GROUP_COL]) | set(test[GROUP_COL]) == set(raw[GROUP_COL])</code><span>Set union must cover every original person.</span></div>
+<div class="row" id="f5L32"><a href="#f5L32">32</a><code>    validated = []</code><span>Collect validation positions.</span></div>
+<div class="row" id="f5L33"><a href="#f5L33">33</a><code>    for fit, valid in grouped_folds(train, target):</code><span>Visit each of the four training splits.</span></div>
+<div class="row" id="f5L34"><a href="#f5L34">34</a><code>        assert set(train.iloc[fit][GROUP_COL]).isdisjoint(train.iloc[valid][GROUP_COL])</code><span>Require no shared people between fitting and validation.</span></div>
+<div class="row" id="f5L35"><a href="#f5L35">35</a><code>        assert len(fit) + len(valid) == len(train)</code><span>Check the two sizes cover training.</span></div>
+<div class="row" id="f5L36"><a href="#f5L36">36</a><code>        validated.extend(valid)</code><span>Add each validation position to the running list.</span></div>
+<div class="row" id="f5L37"><a href="#f5L37">37</a><code>    assert sorted(validated) == train.index.tolist()</code><span>Sorted positions must match every training index exactly once.</span></div>
+<div class="row" id="f5L38"><a href="#f5L38">38</a><code>    # No participant may appear in both train and test</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f5L39"><a href="#f5L39">39</a><code>    assert set(train[GROUP_COL]).isdisjoint(test[GROUP_COL])</code><span>Require no person in both training and final testing.</span></div>
+<div class="row" id="f5L40"><a href="#f5L40">40</a><code>    assert list(train) == [GROUP_COL, *FEATURES[target], target]</code><span>Check training headings and order.</span></div>
+<div class="row" id="f5L41"><a href="#f5L41">41</a><code>    assert set(train[target]) == set(LABELS[target])</code><span>Check that training contains all three classes.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f5L44"><a href="#f5L44">44</a><code>def test_flutter_record():</code><span>Define a Python test using a Flutter-shaped dictionary.</span></div>
+<div class="row" id="f5L45"><a href="#f5L45">45</a><code>    """Verify end-to-end inference on normal, single-key, and invalid Flutter JSON records."""</code><span>A docstring describes the purpose of this module, class or function.</span></div>
+<div class="row" id="f5L46"><a href="#f5L46">46</a><code>    record = dict(response_start_ms=3000, trial_completion_ms=9000,</code><span>Start a sample answer with a three-second delay and nine-second total.</span></div>
+<div class="row" id="f5L47"><a href="#f5L47">47</a><code>                  typing_duration_ms=4800, keypress_count=7, keypresses_per_minute=75,</code><span>Provide duration, count and speed.</span></div>
+<div class="row" id="f5L48"><a href="#f5L48">48</a><code>                  mean_interkey_ms=800, std_interkey_ms=896.289, backspace_count=1,</code><span>Provide gap statistics and one correction.</span></div>
+<div class="row" id="f5L49"><a href="#f5L49">49</a><code>                  backspace_rate=0.142857, pause_count=2, mean_pause_ms=2000)</code><span>Complete the 11 values with correction and pause measurements.</span></div>
+<div class="row" id="f5L50"><a href="#f5L50">50</a><code>    predictor = BehavioralPredictor()</code><span>Load the saved pipeline once.</span></div>
+<div class="row" id="f5L51"><a href="#f5L51">51</a><code>    output = predictor.predict(record)</code><span>Predict the sample.</span></div>
+<div class="row" id="f5L52"><a href="#f5L52">52</a><code>    for target in FEATURES:</code><span>Loop through configured targets.</span></div>
+<div class="row" id="f5L53"><a href="#f5L53">53</a><code>        assert output[target] in LABELS[target]</code><span>Require a recognized class number.</span></div>
+<div class="row" id="f5L54"><a href="#f5L54">54</a><code>    assert set(output) == {"confidence_rating", "confidence_class_id", "confidence_category",</code><span>Check the exact set of output keys, continuing below.</span></div>
+<div class="row" id="f5L55"><a href="#f5L55">55</a><code>                           "confidence_probabilities", "disclaimer"}</code><span>Include probabilities and the disclaimer in that check.</span></div>
+<div class="row" id="f5L56"><a href="#f5L56">56</a><code>    assert predictor.predict(dict(record, participant_id=1, confidence_rating=7)) == output</code><span>Add an ID and known rating to a copy. They must not change the prediction.</span></div>
+<div class="row" id="f5L57"><a href="#f5L57">57</a><code>    # Single-key responses have null timing fields and should still be scored via median imputation</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f5L58"><a href="#f5L58">58</a><code>    record.update(keypress_count=1, typing_duration_ms=0, keypresses_per_minute=None,</code><span>Change the sample to one key with undefined speed.</span></div>
+<div class="row" id="f5L59"><a href="#f5L59">59</a><code>                  mean_interkey_ms=None, std_interkey_ms=None, backspace_count=0,</code><span>Remove gap statistics and corrections.</span></div>
+<div class="row" id="f5L60"><a href="#f5L60">60</a><code>                  backspace_rate=0, pause_count=0, mean_pause_ms=0)</code><span>Clear correction fraction and pause values.</span></div>
+<div class="row" id="f5L61"><a href="#f5L61">61</a><code>    assert predictor.predict(record)["confidence_rating"] in LABELS["confidence_rating"]</code><span>Check that this legitimate incomplete record still gets a class.</span></div>
+<div class="row" id="f5L62"><a href="#f5L62">62</a><code>    # Missing required feature must raise ValueError</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f5L63"><a href="#f5L63">63</a><code>    del record["keypress_count"]</code><span>Remove a required key entirely.</span></div>
+<div class="row" id="f5L64"><a href="#f5L64">64</a><code>    with pytest.raises(ValueError):</code><span>Expect a ValueError. If none occurs the test fails.</span></div>
+<div class="row" id="f5L65"><a href="#f5L65">65</a><code>        predictor.predict(record)</code><span>Try the incomplete record inside that check.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f5L68"><a href="#f5L68">68</a><code>def test_export_contract_and_model_provenance():</code><span>Check that Python, Flutter and the saved model agree about inputs.</span></div>
+<div class="row" id="f5L69"><a href="#f5L69">69</a><code>    source = FILES[TARGET_CONFIDENCE]</code><span>Find the original CSV.</span></div>
+<div class="row" id="f5L70"><a href="#f5L70">70</a><code>    expected = list(load_raw_dataset(TARGET_CONFIDENCE).columns[2:-1])</code><span>Skip the first two ID columns and the last label to isolate inputs.</span></div>
+<div class="row" id="f5L71"><a href="#f5L71">71</a><code>    assert FEATURES[TARGET_CONFIDENCE] == expected</code><span>Compare configured order to extracted order.</span></div>
+<div class="row" id="f5L72"><a href="#f5L72">72</a><code>    dart = PROJECT_ROOT.parent / "flutter_app/lib/core/constants/app_constants.dart"</code><span>Locate the Flutter source containing the same list.</span></div>
+<div class="row" id="f5L73"><a href="#f5L73">73</a><code>    declaration = dart.read_text(encoding="utf8").split("confidenceFeatures = ")[1].split(";")[0]</code><span>Extract the list text between the declaration and semicolon.</span></div>
+<div class="row" id="f5L74"><a href="#f5L74">74</a><code>    assert ast.literal_eval(declaration) == expected</code><span>Parse that literal list and compare it with Python’s list.</span></div>
+<div class="row" id="f5L75"><a href="#f5L75">75</a><code>    metadata = json.loads((CONFIDENCE_MODELS_DIR / "metadata.json").read_text())</code><span>Read the saved JSON description.</span></div>
+<div class="row" id="f5L76"><a href="#f5L76">76</a><code>    assert metadata["dataset"] == source.name</code><span>Check the source filename.</span></div>
+<div class="row" id="f5L77"><a href="#f5L77">77</a><code>    assert metadata["sha256"] == hashlib.sha256(source.read_bytes()).hexdigest()</code><span>Recompute the source fingerprint and compare.</span></div>
+<div class="row" id="f5L78"><a href="#f5L78">78</a><code>    assert metadata["raw_input_features"] == expected</code><span>Check metadata input names.</span></div>
+<div class="row" id="f5L79"><a href="#f5L79">79</a><code>    assert list(BehavioralPredictor().confidence_model.feature_names_in_) == expected</code><span>Check the fitted pipeline’s own input names.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f5L82"><a href="#f5L82">82</a><code>def test_saved_holdout_score():</code><span>Check that the saved model reproduces the reported test score.</span></div>
+<div class="row" id="f5L83"><a href="#f5L83">83</a><code>    from sklearn.metrics import f1_score</code><span>Bring f1_score into this file from sklearn.metrics.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f5L85"><a href="#f5L85">85</a><code>    test = pd.read_csv(PROCESSED_DATA_DIR / "confidence_test.csv")</code><span>Open the held-out table.</span></div>
+<div class="row" id="f5L86"><a href="#f5L86">86</a><code>    metadata = json.loads((CONFIDENCE_MODELS_DIR / "metadata.json").read_text())</code><span>Read the stored evaluation.</span></div>
+<div class="row" id="f5L87"><a href="#f5L87">87</a><code>    model = BehavioralPredictor().confidence_model</code><span>Retrieve the fitted pipeline.</span></div>
+<div class="row" id="f5L88"><a href="#f5L88">88</a><code>    predicted = model.predict(test[FEATURES[TARGET_CONFIDENCE]])</code><span>Predict using only the 11 input columns.</span></div>
+<div class="row" id="f5L89"><a href="#f5L89">89</a><code>    score = f1_score(test[TARGET_CONFIDENCE], predicted, average="macro")</code><span>Compute equal-weight class F1 against known labels.</span></div>
+<div class="row" id="f5L90"><a href="#f5L90">90</a><code>    assert round(score, 4) == metadata["test_metrics"]["macro_f1"]</code><span>Require agreement to four decimal places.</span></div></article>
+<article id="f3"><h2>notebooks/generate_notebooks.py</h2><div class="row" id="f3L1"><a href="#f3L1">1</a><code>"""Regenerate the confidence analysis notebooks."""</code><span>A docstring describes the purpose of this module, class or function.</span></div>
+<div class="row" id="f3L2"><a href="#f3L2">2</a><code>import json</code><span>Load this module. It converts between text and Python data.</span></div>
+<div class="row" id="f3L3"><a href="#f3L3">3</a><code>from pathlib import Path</code><span>Bring Path into this file from pathlib.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f3L5"><a href="#f3L5">5</a><code>setup = """from pathlib import Path</code><span>Begin a multiline string of Python shared by all notebooks. It runs when the notebook cell executes.</span></div>
+<div class="row" id="f3L6"><a href="#f3L6">6</a><code>import sys</code><span>Load this module. It controls the module search path.</span></div>
+<div class="row" id="f3L7"><a href="#f3L7">7</a><code>import pandas as pd</code><span>Load this module. pandas works with tables. pd is its short name.</span></div>
+<div class="row" id="f3L8"><a href="#f3L8">8</a><code>root = Path.cwd()</code><span>Find the notebook kernel’s working folder.</span></div>
+<div class="row" id="f3L9"><a href="#f3L9">9</a><code>if root.name == 'notebooks':</code><span>Check whether it started in the notebooks subfolder.</span></div>
+<div class="row" id="f3L10"><a href="#f3L10">10</a><code>    root = root.parent</code><span>If so, move the reference up to the project root.</span></div>
+<div class="row" id="f3L11"><a href="#f3L11">11</a><code>sys.path.insert(0, str(root))</code><span>Search the project first when importing modules.</span></div>
+<div class="row" id="f3L12"><a href="#f3L12">12</a><code>from config import FEATURES, COMPARISON_OUTPUT_DIR, TARGET_CONFIDENCE</code><span>Bring FEATURES, COMPARISON_OUTPUT_DIR, TARGET_CONFIDENCE into this file from config.</span></div>
+<div class="row" id="f3L13"><a href="#f3L13">13</a><code>from src.data.load_data import load_raw_dataset</code><span>Bring load_raw_dataset into this file from src.data.load_data.</span></div>
+<div class="row" id="f3L14"><a href="#f3L14">14</a><code>from src.preprocessing.clean_data import save_processed_splits</code><span>Bring save_processed_splits into this file from src.preprocessing.clean_data.</span></div>
+<div class="row" id="f3L15"><a href="#f3L15">15</a><code>"""</code><span>End the shared setup text.</span></div>
+<div class="row" id="f3L16"><a href="#f3L16">16</a><code>examples = {</code><span>Map notebook names to strings containing example code.</span></div>
+<div class="row" id="f3L17"><a href="#f3L17">17</a><code>    "01_EDA": """for target in FEATURES:</code><span>Begin the exploration cell and loop over configured targets.</span></div>
+<div class="row" id="f3L18"><a href="#f3L18">18</a><code>    data = load_raw_dataset(target)</code><span>Load the labeled table.</span></div>
+<div class="row" id="f3L19"><a href="#f3L19">19</a><code>    display(data[target].value_counts().sort_index())</code><span>Display class counts ordered by ID.</span></div>
+<div class="row" id="f3L20"><a href="#f3L20">20</a><code>    display(data.groupby(target)[FEATURES[target]].describe())""",</code><span>Display feature statistics by class.</span></div>
+<div class="row" id="f3L21"><a href="#f3L21">21</a><code>    "02_Preprocessing": """for target in FEATURES:</code><span>Begin the split demonstration.</span></div>
+<div class="row" id="f3L22"><a href="#f3L22">22</a><code>    data = load_raw_dataset(target)</code><span>Read the usable answers.</span></div>
+<div class="row" id="f3L23"><a href="#f3L23">23</a><code>    train, test = save_processed_splits(data, target)</code><span>Create and save the split tables.</span></div>
+<div class="row" id="f3L24"><a href="#f3L24">24</a><code>    assert set(train.participant_id).isdisjoint(test.participant_id)</code><span>Verify participant separation.</span></div>
+<div class="row" id="f3L25"><a href="#f3L25">25</a><code>    assert len(train) + len(test) == len(data)</code><span>Verify total row count.</span></div>
+<div class="row" id="f3L26"><a href="#f3L26">26</a><code>    print(target, len(train), len(test))""",</code><span>Print task and split sizes.</span></div>
+<div class="row" id="f3L27"><a href="#f3L27">27</a><code>    "03_Feature_Engineering": """for target, columns in FEATURES.items():</code><span>Loop over task names and their feature lists.</span></div>
+<div class="row" id="f3L28"><a href="#f3L28">28</a><code>    display(load_raw_dataset(target)[columns].isna().sum())""",</code><span>Show missing counts per input.</span></div>
+<div class="row" id="f3L29"><a href="#f3L29">29</a><code>    "05_Confidence_Prediction": """from main import _run_task, CONFIDENCE_MODELS_DIR</code><span>Import the training helper inside the training notebook.</span></div>
+<div class="row" id="f3L30"><a href="#f3L30">30</a><code>target = TARGET_CONFIDENCE</code><span>Select the confidence task.</span></div>
+<div class="row" id="f3L31"><a href="#f3L31">31</a><code>_run_task("Confidence", *save_processed_splits(load_raw_dataset(target), target), target, CONFIDENCE_MODELS_DIR)[0]""",</code><span>Expand the split pair as two arguments, train and display the first returned item. Running this cell writes model files.</span></div>
+<div class="row" id="f3L32"><a href="#f3L32">32</a><code>    "06_Model_Comparison": """display(pd.read_csv(COMPARISON_OUTPUT_DIR / 'confidence_comparison.csv'))""",</code><span>Read and display the saved comparison table.</span></div>
+<div class="row" id="f3L33"><a href="#f3L33">33</a><code>}</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f3L35"><a href="#f3L35">35</a><code>for name, code in examples.items():</code><span>Generate a separate notebook for each example.</span></div>
+<div class="row" id="f3L36"><a href="#f3L36">36</a><code>    cell = dict(cell_type="code", execution_count=None, metadata={}, outputs=[], source=setup + code)</code><span>Make one unexecuted code cell combining setup and example.</span></div>
+<div class="row" id="f3L37"><a href="#f3L37">37</a><code>    notebook = dict(nbformat=4, nbformat_minor=4, metadata={}, cells=[cell])</code><span>Wrap that cell in the notebook file format.</span></div>
+<div class="row" id="f3L38"><a href="#f3L38">38</a><code>    Path(__file__).with_name(name + ".ipynb").write_text(json.dumps(notebook, indent=2), encoding="utf8")</code><span>Write formatted JSON beside this script, replacing same-name notebooks.</span></div></article>
+<article id="f2"><h2>diagrams/generate_diagrams.py</h2><div class="row" id="f2L1"><a href="#f2L1">1</a><code>"""Generate PNG diagrams for System Architecture, ML Pipeline, and Flutter UI Wireframes."""</code><span>A docstring describes the purpose of this module, class or function.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f2L3"><a href="#f2L3">3</a><code>from pathlib import Path</code><span>Bring Path into this file from pathlib.</span></div>
+<div class="row" id="f2L4"><a href="#f2L4">4</a><code>import matplotlib</code><span>Load this module. It builds plots.</span></div>
+<div class="row" id="f2L5"><a href="#f2L5">5</a><code>matplotlib.use("Agg")</code><span>Choose a backend that renders files without opening a window.</span></div>
+<div class="row" id="f2L6"><a href="#f2L6">6</a><code>import matplotlib.pyplot as plt</code><span>Load this module. plt is the short name for plotting functions.</span></div>
+<div class="row" id="f2L7"><a href="#f2L7">7</a><code>from matplotlib.patches import FancyBboxPatch</code><span>Bring FancyBboxPatch into this file from matplotlib.patches.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f2L9"><a href="#f2L9">9</a><code>OUT_DIR = Path(__file__).resolve().parent</code><span>Store a folder path. With Path objects, / joins path components. No folder is created yet.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f2L12"><a href="#f2L12">12</a><code>def _box(ax, x, y, w, h, text, fc="#ebf8ff", ec="#2b6cb0", fontsize=9, bold=False):</code><span>Define a box using position, size, text, fill, border, font size and optional bold style.</span></div>
+<div class="row" id="f2L13"><a href="#f2L13">13</a><code>    patch = FancyBboxPatch(</code><span>Create a rounded rectangle.</span></div>
+<div class="row" id="f2L14"><a href="#f2L14">14</a><code>        (x, y), w, h,</code><span>Specify bottom-left corner, width and height.</span></div>
+<div class="row" id="f2L15"><a href="#f2L15">15</a><code>        boxstyle="round,pad=0.02,rounding_size=0.02",</code><span>Set padding and corner curvature.</span></div>
+<div class="row" id="f2L16"><a href="#f2L16">16</a><code>        facecolor=fc, edgecolor=ec, linewidth=1.6,</code><span>Choose fill, border and stroke width.</span></div>
+<div class="row" id="f2L17"><a href="#f2L17">17</a><code>    )</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div class="row" id="f2L18"><a href="#f2L18">18</a><code>    ax.add_patch(patch)</code><span>Add the rectangle to the drawing.</span></div>
+<div class="row" id="f2L19"><a href="#f2L19">19</a><code>    ax.text(</code><span>Begin placing its label.</span></div>
+<div class="row" id="f2L20"><a href="#f2L20">20</a><code>        x + w / 2, y + h / 2, text,</code><span>Move half a width and height to find the center.</span></div>
+<div class="row" id="f2L21"><a href="#f2L21">21</a><code>        ha="center", va="center", fontsize=fontsize,</code><span>Center text both ways and set size.</span></div>
+<div class="row" id="f2L22"><a href="#f2L22">22</a><code>        fontweight="bold" if bold else "normal", color="#1a202c",</code><span>Choose bold or normal and a dark text color.</span></div>
+<div class="row" id="f2L23"><a href="#f2L23">23</a><code>    )</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f2L26"><a href="#f2L26">26</a><code>def _arrow(ax, x1, y1, x2, y2):</code><span>Define an arrow between two points.</span></div>
+<div class="row" id="f2L27"><a href="#f2L27">27</a><code>    ax.annotate(</code><span>Use a plot annotation to draw it.</span></div>
+<div class="row" id="f2L28"><a href="#f2L28">28</a><code>        "", xy=(x2, y2), xytext=(x1, y1),</code><span>Leave text empty. xy is the tip and xytext the tail.</span></div>
+<div class="row" id="f2L29"><a href="#f2L29">29</a><code>        arrowprops=dict(arrowstyle="-&gt;", color="#4a5568", lw=1.6),</code><span>Choose an arrowhead, color and line width.</span></div>
+<div class="row" id="f2L30"><a href="#f2L30">30</a><code>    )</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f2L33"><a href="#f2L33">33</a><code>def draw_system_architecture():</code><span>Define a picture of the proposed architecture. It does not implement a server.</span></div>
+<div class="row" id="f2L34"><a href="#f2L34">34</a><code>    fig, ax = plt.subplots(figsize=(11, 7))</code><span>Create a figure and drawing area. figsize gives width and height in inches.</span></div>
+<div class="row" id="f2L35"><a href="#f2L35">35</a><code>    ax.set_xlim(0, 1)</code><span>Use coordinates from zero to one along this axis.</span></div>
+<div class="row" id="f2L36"><a href="#f2L36">36</a><code>    ax.set_ylim(0, 1)</code><span>Use coordinates from zero to one along this axis.</span></div>
+<div class="row" id="f2L37"><a href="#f2L37">37</a><code>    ax.axis("off")</code><span>Hide ticks and axes for a clean diagram.</span></div>
+<div class="row" id="f2L38"><a href="#f2L38">38</a><code>    ax.set_title("Three-Tier System Architecture (FYP Part 1 Design)", fontsize=13, fontweight="bold", pad=12)</code><span>Place a heading above the plot.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f2L40"><a href="#f2L40">40</a><code>    # Presentation layer</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f2L41"><a href="#f2L41">41</a><code>    _box(ax, 0.05, 0.72, 0.90, 0.22, "", fc="#f7fafc", ec="#3182ce")</code><span>Draw this labeled rectangle. The first four numbers are left, bottom, width and height.</span></div>
+<div class="row" id="f2L42"><a href="#f2L42">42</a><code>    ax.text(0.50, 0.91, "1. Presentation Layer (Flutter Mobile App — Android &amp; iOS)", ha="center", fontweight="bold", fontsize=10, color="#2b6cb0")</code><span>Place the layer heading at the given horizontal and vertical coordinates.</span></div>
+<div class="row" id="f2L43"><a href="#f2L43">43</a><code>    _box(ax, 0.08, 0.75, 0.19, 0.12, "Structured\nQuestion UI", fc="#ebf8ff", ec="#3182ce")</code><span>Draw this labeled rectangle. The first four numbers are left, bottom, width and height.</span></div>
+<div class="row" id="f2L44"><a href="#f2L44">44</a><code>    _box(ax, 0.30, 0.75, 0.19, 0.12, "Keystroke Event\nCapture", fc="#ebf8ff", ec="#3182ce")</code><span>Draw this labeled rectangle. The first four numbers are left, bottom, width and height.</span></div>
+<div class="row" id="f2L45"><a href="#f2L45">45</a><code>    _box(ax, 0.52, 0.75, 0.19, 0.12, "Client Feature\nExtractor (11)", fc="#ebf8ff", ec="#3182ce")</code><span>Draw this labeled rectangle. The first four numbers are left, bottom, width and height.</span></div>
+<div class="row" id="f2L46"><a href="#f2L46">46</a><code>    _box(ax, 0.74, 0.75, 0.18, 0.12, "Behavioral\nDashboard", fc="#e6fffa", ec="#319795")</code><span>Draw this labeled rectangle. The first four numbers are left, bottom, width and height.</span></div>
+<div class="row" id="f2L47"><a href="#f2L47">47</a><code>    _arrow(ax, 0.27, 0.81, 0.30, 0.81)</code><span>Draw a connection from the first coordinate pair to the second.</span></div>
+<div class="row" id="f2L48"><a href="#f2L48">48</a><code>    _arrow(ax, 0.49, 0.81, 0.52, 0.81)</code><span>Draw a connection from the first coordinate pair to the second.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f2L50"><a href="#f2L50">50</a><code>    # Application layer</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f2L51"><a href="#f2L51">51</a><code>    _box(ax, 0.05, 0.38, 0.90, 0.24, "", fc="#f7fafc", ec="#38a169")</code><span>Draw this labeled rectangle. The first four numbers are left, bottom, width and height.</span></div>
+<div class="row" id="f2L52"><a href="#f2L52">52</a><code>    ax.text(0.50, 0.59, "2. Application Layer (Python FastAPI Backend — Part 2)", ha="center", fontweight="bold", fontsize=10, color="#2f855a")</code><span>Place the layer heading at the given horizontal and vertical coordinates.</span></div>
+<div class="row" id="f2L53"><a href="#f2L53">53</a><code>    _box(ax, 0.08, 0.42, 0.19, 0.13, "REST API\n/predict", fc="#f0fff4", ec="#38a169")</code><span>Draw this labeled rectangle. The first four numbers are left, bottom, width and height.</span></div>
+<div class="row" id="f2L54"><a href="#f2L54">54</a><code>    _box(ax, 0.30, 0.42, 0.22, 0.13, "Preprocessing &amp;\nFeature Engineering\n(11 inputs)", fc="#f0fff4", ec="#38a169")</code><span>Draw this labeled rectangle. The first four numbers are left, bottom, width and height.</span></div>
+<div class="row" id="f2L55"><a href="#f2L55">55</a><code>    _box(ax, 0.75, 0.42, 0.17, 0.13, "Confidence Model\nInference", fc="#fefcbf", ec="#d69e2e")</code><span>Draw this labeled rectangle. The first four numbers are left, bottom, width and height.</span></div>
+<div class="row" id="f2L56"><a href="#f2L56">56</a><code>    _arrow(ax, 0.61, 0.75, 0.18, 0.55)</code><span>Draw a connection from the first coordinate pair to the second.</span></div>
+<div class="row" id="f2L57"><a href="#f2L57">57</a><code>    _arrow(ax, 0.27, 0.48, 0.30, 0.48)</code><span>Draw a connection from the first coordinate pair to the second.</span></div>
+<div class="row" id="f2L58"><a href="#f2L58">58</a><code>    _arrow(ax, 0.52, 0.48, 0.75, 0.48)</code><span>Draw a connection from the first coordinate pair to the second.</span></div>
+<div class="row" id="f2L59"><a href="#f2L59">59</a><code>    _arrow(ax, 0.83, 0.55, 0.83, 0.75)</code><span>Draw a connection from the first coordinate pair to the second.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f2L61"><a href="#f2L61">61</a><code>    # Data layer</code><span>A comment for readers. Python skips it.</span></div>
+<div class="row" id="f2L62"><a href="#f2L62">62</a><code>    _box(ax, 0.05, 0.08, 0.90, 0.20, "", fc="#f7fafc", ec="#805ad5")</code><span>Draw this labeled rectangle. The first four numbers are left, bottom, width and height.</span></div>
+<div class="row" id="f2L63"><a href="#f2L63">63</a><code>    ax.text(0.50, 0.25, "3. Data &amp; Model Layer", ha="center", fontweight="bold", fontsize=10, color="#6b46c1")</code><span>Place the layer heading at the given horizontal and vertical coordinates.</span></div>
+<div class="row" id="f2L64"><a href="#f2L64">64</a><code>    _box(ax, 0.10, 0.11, 0.24, 0.11, "Saved Pipeline\n(models/confidence/)", fc="#faf5ff", ec="#805ad5")</code><span>Draw this labeled rectangle. The first four numbers are left, bottom, width and height.</span></div>
+<div class="row" id="f2L65"><a href="#f2L65">65</a><code>    _box(ax, 0.38, 0.11, 0.24, 0.11, "Model Metadata\n&amp; Config (JSON)", fc="#faf5ff", ec="#805ad5")</code><span>Draw this labeled rectangle. The first four numbers are left, bottom, width and height.</span></div>
+<div class="row" id="f2L66"><a href="#f2L66">66</a><code>    _box(ax, 0.66, 0.11, 0.24, 0.11, "Anonymized Session\nLogs (Firebase)", fc="#faf5ff", ec="#805ad5")</code><span>Draw this labeled rectangle. The first four numbers are left, bottom, width and height.</span></div>
+<div class="row" id="f2L67"><a href="#f2L67">67</a><code>    _arrow(ax, 0.22, 0.22, 0.83, 0.42)</code><span>Draw a connection from the first coordinate pair to the second.</span></div>
+<div class="row" id="f2L68"><a href="#f2L68">68</a><code>    _arrow(ax, 0.78, 0.38, 0.78, 0.22)</code><span>Draw a connection from the first coordinate pair to the second.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f2L70"><a href="#f2L70">70</a><code>    plt.tight_layout()</code><span>Adjust spacing so labels fit.</span></div>
+<div class="row" id="f2L71"><a href="#f2L71">71</a><code>    plt.savefig(OUT_DIR / "system_architecture.png", dpi=200, bbox_inches="tight")</code><span>Write a tightly cropped PNG at 200 dots per inch.</span></div>
+<div class="row" id="f2L72"><a href="#f2L72">72</a><code>    plt.close()</code><span>Release the figure’s memory.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f2L75"><a href="#f2L75">75</a><code>def draw_ml_pipeline():</code><span>Define the workflow illustration.</span></div>
+<div class="row" id="f2L76"><a href="#f2L76">76</a><code>    fig, ax = plt.subplots(figsize=(12, 4.5))</code><span>Create a figure and drawing area. figsize gives width and height in inches.</span></div>
+<div class="row" id="f2L77"><a href="#f2L77">77</a><code>    ax.set_xlim(0, 1)</code><span>Use coordinates from zero to one along this axis.</span></div>
+<div class="row" id="f2L78"><a href="#f2L78">78</a><code>    ax.set_ylim(0, 1)</code><span>Use coordinates from zero to one along this axis.</span></div>
+<div class="row" id="f2L79"><a href="#f2L79">79</a><code>    ax.axis("off")</code><span>Hide ticks and axes for a clean diagram.</span></div>
+<div class="row" id="f2L80"><a href="#f2L80">80</a><code>    ax.set_title("Participant-Independent ML Pipeline (FYP Part 1)", fontsize=13, fontweight="bold", pad=10)</code><span>Place a heading above the plot.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f2L82"><a href="#f2L82">82</a><code>    steps = [</code><span>Store positions, labels and colors as tuples.</span></div>
+<div class="row" id="f2L83"><a href="#f2L83">83</a><code>        (0.02, 0.42, 0.14, 0.22, "8,256 rows\n103 participants", "#edf2f7", "#4a5568"),</code><span>Outdated hard-coded count. Use 4,886 usable answers in your presentation.</span></div>
+<div class="row" id="f2L84"><a href="#f2L84">84</a><code>        (0.19, 0.42, 0.15, 0.22, "82 train / 21 test\n6,592 train rows\n4 grouped folds", "#ebf8ff", "#2b6cb0"),</code><span>The split has 82 training people and 3,885 training answers.</span></div>
+<div class="row" id="f2L85"><a href="#f2L85">85</a><code>        (0.37, 0.42, 0.16, 0.22, "Feature Engineering\n11 inputs\nMedian Impute + Scale", "#e6fffa", "#2c7a7b"),</code><span>Show the preprocessing stage.</span></div>
+<div class="row" id="f2L86"><a href="#f2L86">86</a><code>        (0.56, 0.56, 0.17, 0.22, "Random Forest\n(tuned class weights)", "#fefcbf", "#b7791f"),</code><span>Label the forest branch.</span></div>
+<div class="row" id="f2L87"><a href="#f2L87">87</a><code>        (0.56, 0.26, 0.17, 0.22, "SVM (RBF)\n(tuned class weights)", "#fefcbf", "#b7791f"),</code><span>Label the SVM branch.</span></div>
+<div class="row" id="f2L88"><a href="#f2L88">88</a><code>        (0.77, 0.42, 0.20, 0.22, "1,664 test rows\n&amp; Save Best Model\n(.joblib + metadata)", "#f0fff4", "#276749"),</code><span>Outdated test count. The saved split has 1,001 test answers.</span></div>
+<div class="row" id="f2L89"><a href="#f2L89">89</a><code>    ]</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div class="row" id="f2L90"><a href="#f2L90">90</a><code>    for x, y, w, h, txt, fc, ec in steps:</code><span>Unpack seven fields per step.</span></div>
+<div class="row" id="f2L91"><a href="#f2L91">91</a><code>        _box(ax, x, y, w, h, txt, fc=fc, ec=ec, fontsize=8.5)</code><span>Pass those fields to the rectangle helper.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f2L93"><a href="#f2L93">93</a><code>    _arrow(ax, 0.16, 0.53, 0.19, 0.53)</code><span>Draw a connection from the first coordinate pair to the second.</span></div>
+<div class="row" id="f2L94"><a href="#f2L94">94</a><code>    _arrow(ax, 0.34, 0.53, 0.37, 0.53)</code><span>Draw a connection from the first coordinate pair to the second.</span></div>
+<div class="row" id="f2L95"><a href="#f2L95">95</a><code>    _arrow(ax, 0.53, 0.53, 0.56, 0.67)</code><span>Draw a connection from the first coordinate pair to the second.</span></div>
+<div class="row" id="f2L96"><a href="#f2L96">96</a><code>    _arrow(ax, 0.53, 0.53, 0.56, 0.37)</code><span>Draw a connection from the first coordinate pair to the second.</span></div>
+<div class="row" id="f2L97"><a href="#f2L97">97</a><code>    _arrow(ax, 0.73, 0.67, 0.77, 0.53)</code><span>Draw a connection from the first coordinate pair to the second.</span></div>
+<div class="row" id="f2L98"><a href="#f2L98">98</a><code>    _arrow(ax, 0.73, 0.37, 0.77, 0.53)</code><span>Draw a connection from the first coordinate pair to the second.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f2L100"><a href="#f2L100">100</a><code>    plt.tight_layout()</code><span>Adjust spacing so labels fit.</span></div>
+<div class="row" id="f2L101"><a href="#f2L101">101</a><code>    plt.savefig(OUT_DIR / "ml_pipeline.png", dpi=200, bbox_inches="tight")</code><span>Write a tightly cropped PNG at 200 dots per inch.</span></div>
+<div class="row" id="f2L102"><a href="#f2L102">102</a><code>    plt.close()</code><span>Release the figure’s memory.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f2L105"><a href="#f2L105">105</a><code>def draw_flutter_wireframes():</code><span>Define a mock-up of three app screens.</span></div>
+<div class="row" id="f2L106"><a href="#f2L106">106</a><code>    fig, axes = plt.subplots(1, 3, figsize=(13, 6))</code><span>Create three drawing areas in one row.</span></div>
+<div class="row" id="f2L107"><a href="#f2L107">107</a><code>    screens = [</code><span>Store each screen title and its boxes.</span></div>
+<div class="row" id="f2L108"><a href="#f2L108">108</a><code>        ("Screen 1: Question &amp; Capture", [</code><span>Start the question screen.</span></div>
+<div class="row" id="f2L109"><a href="#f2L109">109</a><code>            (0.08, 0.85, 0.84, 0.09, "Question 3 of 10  |  Category: Ethics", "#2b6cb0", "#ebf8ff"),</code><span>Describe one mock screen element with position, dimensions, example text and two colors.</span></div>
+<div class="row" id="f2L110"><a href="#f2L110">110</a><code>            (0.08, 0.62, 0.84, 0.19, "Prompt:\n\"Describe a situation where you\nhad to make a difficult decision...\"", "#4a5568", "#f7fafc"),</code><span>Describe one mock screen element with position, dimensions, example text and two colors.</span></div>
+<div class="row" id="f2L111"><a href="#f2L111">111</a><code>            (0.08, 0.32, 0.84, 0.26, "[ Text Input Area ]\n\nCapturing silently:\n- keys/min &amp; Inter-keystroke interval\n- Pauses (&gt;=1s) &amp; Backspaces", "#3182ce", "#ffffff"),</code><span>Describe one mock screen element with position, dimensions, example text and two colors.</span></div>
+<div class="row" id="f2L112"><a href="#f2L112">112</a><code>            (0.08, 0.18, 0.84, 0.09, "Live Status: 44.2 keys/min | 2 Pauses", "#319795", "#e6fffa"),</code><span>Describe one mock screen element with position, dimensions, example text and two colors.</span></div>
+<div class="row" id="f2L113"><a href="#f2L113">113</a><code>            (0.25, 0.06, 0.50, 0.08, "SUBMIT RESPONSE", "#2f855a", "#c6f6d5"),</code><span>Describe one mock screen element with position, dimensions, example text and two colors.</span></div>
+<div class="row" id="f2L114"><a href="#f2L114">114</a><code>        ]),</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div class="row" id="f2L115"><a href="#f2L115">115</a><code>        ("Screen 2: Behavioral Dashboard", [</code><span>Start the results screen.</span></div>
+<div class="row" id="f2L116"><a href="#f2L116">116</a><code>            (0.08, 0.85, 0.84, 0.09, "Behavioral Analysis Results", "#2b6cb0", "#ebf8ff"),</code><span>Describe one mock screen element with position, dimensions, example text and two colors.</span></div>
+<div class="row" id="f2L117"><a href="#f2L117">117</a><code>            (0.08, 0.54, 0.84, 0.18, "Estimated Confidence Level:\nHigh (Confidence: 81%)", "#2b6cb0", "#ebf8ff"),</code><span>Illustrative text only. The 81% is unrelated to measured test accuracy.</span></div>
+<div class="row" id="f2L118"><a href="#f2L118">118</a><code>            (0.08, 0.20, 0.84, 0.18, "Keystroke Indicators:\n- Initiation: 6.2s  | Speed: 46 keys/min\n- Avg Pause: 1.4s | Backspace: 5%", "#4a5568", "#f7fafc"),</code><span>Describe one mock screen element with position, dimensions, example text and two colors.</span></div>
+<div class="row" id="f2L119"><a href="#f2L119">119</a><code>            (0.08, 0.06, 0.84, 0.09, "Note: Behavioral estimate only (non-clinical)", "#718096", "#edf2f7"),</code><span>Describe one mock screen element with position, dimensions, example text and two colors.</span></div>
+<div class="row" id="f2L120"><a href="#f2L120">120</a><code>        ]),</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div class="row" id="f2L121"><a href="#f2L121">121</a><code>        ("Screen 3: Session History", [</code><span>Start the history screen.</span></div>
+<div class="row" id="f2L122"><a href="#f2L122">122</a><code>            (0.08, 0.85, 0.84, 0.09, "Session History (Anonymized)", "#2b6cb0", "#ebf8ff"),</code><span>Describe one mock screen element with position, dimensions, example text and two colors.</span></div>
+<div class="row" id="f2L123"><a href="#f2L123">123</a><code>            (0.08, 0.66, 0.84, 0.15, "Session #104 — Academic\nConfidence: High", "#4a5568", "#f7fafc"),</code><span>Describe one mock screen element with position, dimensions, example text and two colors.</span></div>
+<div class="row" id="f2L124"><a href="#f2L124">124</a><code>            (0.08, 0.48, 0.84, 0.15, "Session #103 — Ethics\nConfidence: Medium", "#4a5568", "#f7fafc"),</code><span>Describe one mock screen element with position, dimensions, example text and two colors.</span></div>
+<div class="row" id="f2L125"><a href="#f2L125">125</a><code>            (0.08, 0.30, 0.84, 0.15, "Session #102 — Baseline\nConfidence: High", "#4a5568", "#f7fafc"),</code><span>Describe one mock screen element with position, dimensions, example text and two colors.</span></div>
+<div class="row" id="f2L126"><a href="#f2L126">126</a><code>            (0.20, 0.08, 0.60, 0.10, "NEW ASSESSMENT", "#2b6cb0", "#bee3f8"),</code><span>Describe one mock screen element with position, dimensions, example text and two colors.</span></div>
+<div class="row" id="f2L127"><a href="#f2L127">127</a><code>        ]),</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div class="row" id="f2L128"><a href="#f2L128">128</a><code>    ]</code><span>Close the open expression above. A trailing comma separates entries.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f2L130"><a href="#f2L130">130</a><code>    for ax, (title, boxes) in zip(axes, screens):</code><span>Pair each drawing area with a title and box list.</span></div>
+<div class="row" id="f2L131"><a href="#f2L131">131</a><code>        ax.set_xlim(0, 1)</code><span>Use coordinates from zero to one along this axis.</span></div>
+<div class="row" id="f2L132"><a href="#f2L132">132</a><code>        ax.set_ylim(0, 1)</code><span>Use coordinates from zero to one along this axis.</span></div>
+<div class="row" id="f2L133"><a href="#f2L133">133</a><code>        ax.axis("off")</code><span>Hide ticks and axes for a clean diagram.</span></div>
+<div class="row" id="f2L134"><a href="#f2L134">134</a><code>        _box(ax, 0.02, 0.02, 0.96, 0.96, "", fc="#ffffff", ec="#2d3748")</code><span>Draw this labeled rectangle. The first four numbers are left, bottom, width and height.</span></div>
+<div class="row" id="f2L135"><a href="#f2L135">135</a><code>        ax.set_title(title, fontsize=10.5, fontweight="bold", pad=8)</code><span>Place a heading above the plot.</span></div>
+<div class="row" id="f2L136"><a href="#f2L136">136</a><code>        for x, y, w, h, txt, ec, fc in boxes:</code><span>Unpack the position, size, label and colors for each box.</span></div>
+<div class="row" id="f2L137"><a href="#f2L137">137</a><code>            _box(ax, x, y, w, h, txt, fc=fc, ec=ec, fontsize=8)</code><span>Pass colors in the order expected by the helper.</span></div>
+<div style="height:12px"></div>
+<div class="row" id="f2L139"><a href="#f2L139">139</a><code>    plt.tight_layout()</code><span>Adjust spacing so labels fit.</span></div>
+<div class="row" id="f2L140"><a href="#f2L140">140</a><code>    plt.savefig(OUT_DIR / "flutter_ui_wireframes.png", dpi=200, bbox_inches="tight")</code><span>Write a tightly cropped PNG at 200 dots per inch.</span></div>
+<div class="row" id="f2L141"><a href="#f2L141">141</a><code>    plt.close()</code><span>Release the figure’s memory.</span></div>
+<div style="height:12px"></div>
+<div style="height:12px"></div>
+<div class="row" id="f2L144"><a href="#f2L144">144</a><code>if __name__ == "__main__":</code><span>True only when this file is run directly. Importing its functions skips the indented block.</span></div>
+<div class="row" id="f2L145"><a href="#f2L145">145</a><code>    draw_system_architecture()</code><span>Create the architecture PNG.</span></div>
+<div class="row" id="f2L146"><a href="#f2L146">146</a><code>    draw_ml_pipeline()</code><span>Create the workflow PNG.</span></div>
+<div class="row" id="f2L147"><a href="#f2L147">147</a><code>    draw_flutter_wireframes()</code><span>Create the three-screen PNG.</span></div>
+<div class="row" id="f2L148"><a href="#f2L148">148</a><code>    print("Diagrams generated successfully.")</code><span>Print completion after all drawing functions return.</span></div></article>
+<article id="f4"><h2>src/__init__.py</h2><div class="row" id="f4L1"><a href="#f4L1">1</a><code>"""FYP Part 1: Keystroke-Based Behavioral Analysis System."""</code><span>This file marks a Python package. The quoted text describes it. No training runs here.</span></div></article>
+<article id="f9"><h2>src/data/__init__.py</h2><div class="row" id="f9L1"><a href="#f9L1">1</a><code>"""Data loading and validation utilities."""</code><span>This file marks a Python package. The quoted text describes it. No training runs here.</span></div></article>
+<article id="f12"><h2>src/evaluation/__init__.py</h2><div class="row" id="f12L1"><a href="#f12L1">1</a><code>"""Model evaluation and visualization utilities."""</code><span>This file marks a Python package. The quoted text describes it. No training runs here.</span></div></article>
+<article id="f14"><h2>src/inference/__init__.py</h2><div class="row" id="f14L1"><a href="#f14L1">1</a><code>"""Inference module for saved behavioral models."""</code><span>This file marks a Python package. The quoted text describes it. No training runs here.</span></div></article>
+<article id="f18"><h2>src/models/__init__.py</h2><div class="row" id="f18L1"><a href="#f18L1">1</a><code>"""Machine learning model training modules."""</code><span>This file marks a Python package. The quoted text describes it. No training runs here.</span></div></article>
+<article id="f22"><h2>src/preprocessing/__init__.py</h2><div class="row" id="f22L1"><a href="#f22L1">1</a><code>"""Preprocessing and feature engineering modules."""</code><span>This file marks a Python package. The quoted text describes it. No training runs here.</span></div></article>
+<script>const q=document.querySelector('#q');function filterRows(){let t=q.value.toLowerCase().trim(),n=0;document.querySelector('#intro').hidden=!!t;for(let f of document.querySelectorAll('article')){let k=0;for(let r of f.querySelectorAll('.row')){r.hidden=!r.textContent.toLowerCase().includes(t);if(!r.hidden)k++}f.hidden=!k;n+=k}document.querySelector('#count').textContent=t?n+' lines':''}q.oninput=filterRows;function jump(id){q.value='';filterRows();document.getElementById(id).scrollIntoView()} </script></html>

@@ -1,0 +1,1 @@
+Retain A4, one-inch margins, institutional cover, project details form, Times New Roman, four numbered chapters, lists of tables and figures, numbered citations, references and appendices. Replace obsolete experiments and figures. Leave certification unsigned.

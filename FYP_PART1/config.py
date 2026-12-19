@@ -29,9 +29,9 @@ CV_FOLDS = 4
 GROUP_COL = "participant_id"
 TARGET_CONFIDENCE = "confidence_rating"
 
-# The confidence CSV lives in the parent workspace directory
+# The raw keystroke dataset lives in the parent workspace directory
 FILES = {
-    TARGET_CONFIDENCE: PROJECT_ROOT.parent / "confidence_typing_features_8256.csv",
+    TARGET_CONFIDENCE: PROJECT_ROOT.parent / "raw_data.csv",
 }
 
 # Exact input feature order expected during both training and Flutter inference

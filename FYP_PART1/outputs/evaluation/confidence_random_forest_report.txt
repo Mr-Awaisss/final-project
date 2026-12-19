@@ -1,21 +1,21 @@
 === Confidence Prediction: Random Forest ===
-Best CV Macro F1: 0.3504
+Best CV Macro F1: 0.3516
 Best Params: {'clf__class_weight': 'balanced', 'clf__min_samples_leaf': 5}
-Test Accuracy: 0.375
-Test Precision (Macro): 0.3664
-Test Recall (Macro): 0.3678
-Test Macro F1: 0.3603
-Test Weighted F1: 0.3649
-Test Balanced Accuracy: 0.3678
+Test Accuracy: 0.3836
+Test Precision (Macro): 0.3782
+Test Recall (Macro): 0.38
+Test Macro F1: 0.3784
+Test Weighted F1: 0.3814
+Test Balanced Accuracy: 0.38
 
 Classification Report:
               precision    recall  f1-score   support
 
-         Low       0.38      0.26      0.31       536
-      Medium       0.30      0.28      0.29       531
-        High       0.42      0.56      0.48       597
+         Low       0.35      0.31      0.33       327
+      Medium       0.34      0.34      0.34       316
+        High       0.44      0.48      0.46       358
 
-    accuracy                           0.38      1664
-   macro avg       0.37      0.37      0.36      1664
-weighted avg       0.37      0.38      0.36      1664
+    accuracy                           0.38      1001
+   macro avg       0.38      0.38      0.38      1001
+weighted avg       0.38      0.38      0.38      1001
 

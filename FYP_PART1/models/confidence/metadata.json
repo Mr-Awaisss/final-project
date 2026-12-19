@@ -1,40 +1,40 @@
 {
   "task": "Confidence",
-  "dataset": "confidence_typing_features_8256.csv",
-  "sha256": "f8a2699deaadad391f3aab7958fa5e8b62ea89ff420de90c5e8baa1aa27e1b1f",
-  "train_rows": 6592,
-  "sklearn_version": "1.7.2",
+  "dataset": "raw_data.csv",
+  "sha256": "ff089e8263fbf27a8e53d38ccefb0f4521fd70e3f6041a8afa727adef681b102",
+  "train_rows": 3885,
+  "sklearn_version": "1.10.0",
   "train_participants": 82,
-  "test_rows": 1664,
+  "test_rows": 1001,
   "test_participants": 21,
   "best_model_name": "Random Forest",
   "best_params": {
     "clf__class_weight": "balanced",
     "clf__min_samples_leaf": "5"
   },
-  "cv_best_macro_f1": 0.3504,
+  "cv_best_macro_f1": 0.3516,
   "test_metrics": {
-    "accuracy": 0.375,
-    "precision_macro": 0.3664,
-    "recall_macro": 0.3678,
-    "macro_f1": 0.3603,
-    "weighted_f1": 0.3649,
-    "balanced_accuracy": 0.3678,
+    "accuracy": 0.3836,
+    "precision_macro": 0.3782,
+    "recall_macro": 0.38,
+    "macro_f1": 0.3784,
+    "weighted_f1": 0.3814,
+    "balanced_accuracy": 0.38,
     "confusion_matrix": [
       [
-        141,
-        193,
-        202
+        103,
+        116,
+        108
       ],
       [
-        123,
-        150,
-        258
+        96,
+        108,
+        112
       ],
       [
-        109,
-        155,
-        333
+        94,
+        91,
+        173
       ]
     ]
   },
@@ -71,5 +71,5 @@
     "2": "High"
   },
   "random_state": 42,
-  "saved_at_utc": "2026-12-17T16:39:26.990852+00:00"
+  "saved_at_utc": "2026-12-19T19:05:49.181954+00:00"
 }
