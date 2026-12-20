@@ -12,58 +12,62 @@
     "clf__class_weight": "balanced",
     "clf__min_samples_leaf": "5"
   },
-  "cv_best_macro_f1": 0.3516,
+  "cv_best_macro_f1": 0.3565,
   "test_metrics": {
-    "accuracy": 0.3836,
-    "precision_macro": 0.3782,
-    "recall_macro": 0.38,
-    "macro_f1": 0.3784,
-    "weighted_f1": 0.3814,
-    "balanced_accuracy": 0.38,
+    "accuracy": 0.3786,
+    "precision_macro": 0.3719,
+    "recall_macro": 0.3738,
+    "macro_f1": 0.3705,
+    "weighted_f1": 0.3737,
+    "balanced_accuracy": 0.3738,
     "confusion_matrix": [
       [
-        103,
-        116,
-        108
-      ],
-      [
-        96,
+        101,
         108,
-        112
+        118
       ],
       [
-        94,
-        91,
-        173
+        83,
+        97,
+        136
+      ],
+      [
+        99,
+        78,
+        181
       ]
     ]
   },
   "target": "confidence_rating",
   "raw_input_features": [
     "response_start_ms",
-    "trial_completion_ms",
-    "typing_duration_ms",
-    "keypress_count",
+    "trial_completion_ms_per_keypress",
+    "typing_duration_ms_per_keypress",
     "keypresses_per_minute",
     "mean_interkey_ms",
+    "median_interkey_ms",
+    "max_interkey_ms",
     "std_interkey_ms",
-    "backspace_count",
     "backspace_rate",
-    "pause_count",
-    "mean_pause_ms"
+    "micro_pause_ratio",
+    "pause_ratio",
+    "mean_pause_ms",
+    "post_typing_delay_ms"
   ],
   "all_model_features": [
     "response_start_ms",
-    "trial_completion_ms",
-    "typing_duration_ms",
-    "keypress_count",
+    "trial_completion_ms_per_keypress",
+    "typing_duration_ms_per_keypress",
     "keypresses_per_minute",
     "mean_interkey_ms",
+    "median_interkey_ms",
+    "max_interkey_ms",
     "std_interkey_ms",
-    "backspace_count",
     "backspace_rate",
-    "pause_count",
-    "mean_pause_ms"
+    "micro_pause_ratio",
+    "pause_ratio",
+    "mean_pause_ms",
+    "post_typing_delay_ms"
   ],
   "label_mapping": {
     "0": "Low",
@@ -71,5 +75,5 @@
     "2": "High"
   },
   "random_state": 42,
-  "saved_at_utc": "2026-12-19T19:05:49.181954+00:00"
+  "saved_at_utc": "2026-12-20T10:27:33.041999+00:00"
 }

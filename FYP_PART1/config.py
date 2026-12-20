@@ -36,7 +36,21 @@ FILES = {
 
 # Exact input feature order expected during both training and Flutter inference
 FEATURES = {
-    TARGET_CONFIDENCE: ["response_start_ms","trial_completion_ms","typing_duration_ms","keypress_count","keypresses_per_minute","mean_interkey_ms","std_interkey_ms","backspace_count","backspace_rate","pause_count","mean_pause_ms"],
+    TARGET_CONFIDENCE: [
+        "response_start_ms",
+        "trial_completion_ms_per_keypress",
+        "typing_duration_ms_per_keypress",
+        "keypresses_per_minute",
+        "mean_interkey_ms",
+        "median_interkey_ms",
+        "max_interkey_ms",
+        "std_interkey_ms",
+        "backspace_rate",
+        "micro_pause_ratio",
+        "pause_ratio",
+        "mean_pause_ms",
+        "post_typing_delay_ms",
+    ],
 }
 
 # Map raw 1-7 confidence ratings into 3 classes: Low (1-2), Medium (3-5), High (6-7)

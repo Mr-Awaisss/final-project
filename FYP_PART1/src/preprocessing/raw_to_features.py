@@ -20,6 +20,7 @@ from src.data.validate_data import validate_dataset
 
 logger = logging.getLogger(__name__)
 
+MICRO_PAUSE_THRESHOLD_MS = 500.0
 PAUSE_THRESHOLD_MS = 1000.0
 REQUIRED_RAW_COLUMNS = {
     "UserID",
@@ -75,27 +76,37 @@ def _extract_trial_features(
         keypresses_per_minute = np.nan
 
     mean_interkey_ms = float(np.mean(interkey_ms)) if interkey_ms.size > 0 else np.nan
+    median_interkey_ms = float(np.median(interkey_ms)) if interkey_ms.size > 0 else np.nan
+    max_interkey_ms = float(np.max(interkey_ms)) if interkey_ms.size > 0 else np.nan
     std_interkey_ms = float(np.std(interkey_ms, ddof=0)) if interkey_ms.size > 0 else np.nan
 
     backspace_count = sum(1 for k in keys if k == "backspace")
     backspace_rate = backspace_count / keypress_count
 
+    micro_pause_count = int(np.sum(interkey_ms >= MICRO_PAUSE_THRESHOLD_MS))
+    micro_pause_ratio = micro_pause_count / keypress_count
+
     pauses = interkey_ms[interkey_ms >= PAUSE_THRESHOLD_MS]
     pause_count = int(pauses.size)
+    pause_ratio = pause_count / keypress_count
     mean_pause_ms = float(np.mean(pauses)) if pause_count > 0 else 0.0
 
+    trial_completion_ms = float(trial_completion_sec) * 1000.0
+    post_typing_delay_ms = max(0.0, trial_completion_ms - float(rts_ms[-1]))
     return {
         "response_start_ms": round(float(first_key_latency_sec) * 1000.0, 3),
-        "trial_completion_ms": round(float(trial_completion_sec) * 1000.0, 3),
-        "typing_duration_ms": round(typing_duration_ms, 3),
-        "keypress_count": keypress_count,
+        "trial_completion_ms_per_keypress": round(trial_completion_ms / keypress_count, 3),
+        "typing_duration_ms_per_keypress": round(typing_duration_ms / keypress_count, 3),
         "keypresses_per_minute": round(keypresses_per_minute, 6) if not np.isnan(keypresses_per_minute) else np.nan,
         "mean_interkey_ms": round(mean_interkey_ms, 3) if not np.isnan(mean_interkey_ms) else np.nan,
+        "median_interkey_ms": round(median_interkey_ms, 3) if not np.isnan(median_interkey_ms) else np.nan,
+        "max_interkey_ms": round(max_interkey_ms, 3) if not np.isnan(max_interkey_ms) else np.nan,
         "std_interkey_ms": round(std_interkey_ms, 3) if not np.isnan(std_interkey_ms) else np.nan,
-        "backspace_count": backspace_count,
         "backspace_rate": round(backspace_rate, 6),
-        "pause_count": pause_count,
+        "micro_pause_ratio": round(micro_pause_ratio, 6),
+        "pause_ratio": round(pause_ratio, 6),
         "mean_pause_ms": round(mean_pause_ms, 3),
+        "post_typing_delay_ms": round(post_typing_delay_ms, 3),
     }
 
 

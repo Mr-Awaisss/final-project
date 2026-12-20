@@ -97,15 +97,17 @@ void main() {
 
         final x = features.toMlInputJson();
         expect(x['response_start_ms'], 3000);
-        expect(x['trial_completion_ms'], 9000);
-        expect(x['typing_duration_ms'], 4800);
-        expect(x['keypress_count'], 7);
+        expect(x['trial_completion_ms_per_keypress'], closeTo(9000 / 7, 0.01));
+        expect(x['typing_duration_ms_per_keypress'], closeTo(4800 / 7, 0.01));
         expect(x['keypresses_per_minute'], 75);
         expect(x['mean_interkey_ms'], 800);
+        expect(x['median_interkey_ms'], isNotNull);
+        expect(x['max_interkey_ms'], greaterThanOrEqualTo(x['mean_interkey_ms']));
         expect(x['std_interkey_ms'], closeTo(896.289, 0.01));
-        expect(x['pause_count'], 2);
+        expect(x['micro_pause_ratio'], greaterThanOrEqualTo(x['pause_ratio']));
+        expect(x['pause_ratio'], closeTo(2 / 7, 0.00001));
         expect(x['mean_pause_ms'], 2000);
-        expect(x['backspace_count'], 1);
+        expect(x['post_typing_delay_ms'], 1200);
         expect(x['backspace_rate'], 0.142857);
         expect(x.keys, AppConstants.mlRawInputFeatures);
         expect(
@@ -130,7 +132,7 @@ void main() {
           anonymousParticipantId: 'P_empty',
         );
 
-        expect(features.toMlInputJson()['keypress_count'], 0);
+        expect(features.toMlInputJson()['pause_ratio'], 0.0);
         expect(features.toMlInputJson()['mean_interkey_ms'], isNull);
       },
     );

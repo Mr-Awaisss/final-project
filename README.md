@@ -1,3 +1,6 @@
+..\.venv\Scripts\python.exe main.py 
+
+
 # Keystroke Feature Calculation Guide
 
 This document explains how every feature in the Keystroke-Based AI Behavioral Analysis project is calculated in both:

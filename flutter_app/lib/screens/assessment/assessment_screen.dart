@@ -84,7 +84,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
           'Last question metrics:\n'
           '• Speed: ${last.toMlInputJson()['keypresses_per_minute'] ?? '—'} keys/min\n'
           '• Mean Observed IKI: ${last.toMlInputJson()['mean_interkey_ms'] ?? '—'} ms\n'
-          '• Pauses (>=1s): ${last.toMlInputJson()['pause_count']}\n'
+          '• Pause Ratio: ${last.toMlInputJson()['pause_ratio']}\n'
           '• Backspace Ratio: ${last.toMlInputJson()['backspace_rate']}\n\n'
           'You can export ML feature CSV/JSON from the Home Dashboard.',
         ),

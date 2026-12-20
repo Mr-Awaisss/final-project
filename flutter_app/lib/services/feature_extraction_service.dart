@@ -34,9 +34,21 @@ class FeatureExtractionService {
         .map((e) => e.intervalSincePreviousEditMs)
         .whereType<int>()
         .toList();
+    final microPauses = gaps
+        .where((g) => g >= AppConstants.pauseThreshold500ms)
+        .length;
     final pauses = gaps
         .where((g) => g >= AppConstants.pauseThreshold1sMs)
         .toList();
+    final sortedGaps = List<int>.from(gaps)..sort();
+    final double? medianIki = sortedGaps.isEmpty
+        ? null
+        : sortedGaps.length.isOdd
+        ? sortedGaps[sortedGaps.length ~/ 2].toDouble()
+        : (sortedGaps[sortedGaps.length ~/ 2 - 1] +
+                  sortedGaps[sortedGaps.length ~/ 2]) /
+              2.0;
+    final int? maxIki = sortedGaps.isEmpty ? null : sortedGaps.last;
     final mean = gaps.isEmpty
         ? 0.0
         : gaps.reduce((a, b) => a + b) / gaps.length;
@@ -44,6 +56,20 @@ class FeatureExtractionService {
         ? 0.0
         : gaps.fold<double>(0, (sum, g) => sum + pow(g - mean, 2)) /
               gaps.length;
+
+    final trialCompletionMs = max(0, capture.submissionMs! - display);
+    final postTypingDelayMs = max(
+      0,
+      capture.submissionMs! - (capture.lastEditMs ?? first),
+    );
+    final trialCompletionPerKeypress = count == 0
+        ? 0.0
+        : _round(trialCompletionMs / count, 3);
+    final typingDurationPerKeypress = count == 0
+        ? 0.0
+        : _round(duration / count, 3);
+    final microPauseRatio = count == 0 ? 0.0 : _round(microPauses / count, 6);
+    final pauseRatio = count == 0 ? 0.0 : _round(pauses.length / count, 6);
 
     return BehavioralFeatures.fromJson({
       'anonymous_session_id': anonymousSessionId,
@@ -53,20 +79,22 @@ class FeatureExtractionService {
       'question_id': question.questionId,
       'text_id': question.questionId,
       'response_start_ms': max(0, first - display),
-      'trial_completion_ms': max(0, capture.submissionMs! - display),
-      'typing_duration_ms': duration,
-      'keypress_count': count,
+      'trial_completion_ms_per_keypress': trialCompletionPerKeypress,
+      'typing_duration_ms_per_keypress': typingDurationPerKeypress,
       'keypresses_per_minute': duration == 0
           ? null
           : _round(gaps.length * 60000 / duration, 6),
       'mean_interkey_ms': gaps.isEmpty ? null : _round(mean, 3),
+      'median_interkey_ms': medianIki == null ? null : _round(medianIki, 3),
+      'max_interkey_ms': maxIki?.toDouble(),
       'std_interkey_ms': gaps.isEmpty ? null : _round(sqrt(variance), 3),
-      'backspace_count': deletes,
       'backspace_rate': rate,
-      'pause_count': pauses.length,
+      'micro_pause_ratio': microPauseRatio,
+      'pause_ratio': pauseRatio,
       'mean_pause_ms': pauses.isEmpty
           ? 0.0
           : _round(pauses.reduce((a, b) => a + b) / pauses.length, 3),
+      'post_typing_delay_ms': postTypingDelayMs,
       'recorded_at_utc': DateTime.now().toUtc().toIso8601String(),
     });
   }

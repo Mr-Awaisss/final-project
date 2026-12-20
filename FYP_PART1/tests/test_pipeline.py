@@ -43,10 +43,12 @@ def test_dataset(target):
 
 def test_flutter_record():
     """Verify end-to-end inference on normal, single-key, and invalid Flutter JSON records."""
-    record = dict(response_start_ms=3000, trial_completion_ms=9000,
-                  typing_duration_ms=4800, keypress_count=7, keypresses_per_minute=75,
-                  mean_interkey_ms=800, std_interkey_ms=896.289, backspace_count=1,
-                  backspace_rate=0.142857, pause_count=2, mean_pause_ms=2000)
+    record = dict(response_start_ms=3000, trial_completion_ms_per_keypress=9000 / 7,
+                  typing_duration_ms_per_keypress=4800 / 7, keypresses_per_minute=75,
+                  mean_interkey_ms=800, median_interkey_ms=400, max_interkey_ms=2500,
+                  std_interkey_ms=896.289, backspace_rate=0.142857,
+                  micro_pause_ratio=2 / 7, pause_ratio=2 / 7, mean_pause_ms=2000,
+                  post_typing_delay_ms=1200)
     predictor = BehavioralPredictor()
     output = predictor.predict(record)
     for target in FEATURES:
@@ -55,12 +57,13 @@ def test_flutter_record():
                            "confidence_probabilities", "disclaimer"}
     assert predictor.predict(dict(record, participant_id=1, confidence_rating=7)) == output
     # Single-key responses have null timing fields and should still be scored via median imputation
-    record.update(keypress_count=1, typing_duration_ms=0, keypresses_per_minute=None,
-                  mean_interkey_ms=None, std_interkey_ms=None, backspace_count=0,
-                  backspace_rate=0, pause_count=0, mean_pause_ms=0)
+    record.update(typing_duration_ms_per_keypress=0, keypresses_per_minute=None,
+                  mean_interkey_ms=None, median_interkey_ms=None, max_interkey_ms=None,
+                  std_interkey_ms=None, backspace_rate=0, micro_pause_ratio=0,
+                  pause_ratio=0, mean_pause_ms=0, post_typing_delay_ms=0)
     assert predictor.predict(record)["confidence_rating"] in LABELS["confidence_rating"]
     # Missing required feature must raise ValueError
-    del record["keypress_count"]
+    del record["pause_ratio"]
     with pytest.raises(ValueError):
         predictor.predict(record)
 
